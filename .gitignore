@@ -2,3 +2,5 @@
 .kotlin/
 build/
 .venv/
+
+__pycache__/

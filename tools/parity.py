@@ -13,16 +13,21 @@ import tempfile
 
 
 def normalize_viewer(data):
-    def normalize_svg(match):
-        svg = match[0]
-        ids = dict.fromkeys(re.findall(rb'\bid="([^"]+)"', svg))
-        if not ids:
-            return svg
-        mapping = {name: str(index).encode() for index, name in enumerate(ids)}
-        token = rb'(?<![\w-])(?:' + b"|".join(map(re.escape, sorted(ids, key=len, reverse=True))) + rb')(?![\w-])'
-        return re.sub(token, lambda value: b"verovioId" + mapping[value[0]], svg)
+    svg_pattern = rb"<svg\b.*?</svg>"
+    svg_pages = re.findall(svg_pattern, data, flags=re.S)
+    ids = dict.fromkeys(name for svg in svg_pages for name in re.findall(rb'\bid="([^"]+)"', svg))
+    continuation = rb'(?<= )id-([a-z][a-z0-9]+)(?=[ "])'
+    ids.update(dict.fromkeys(name for svg in svg_pages for name in re.findall(continuation, svg)))
+    if not ids:
+        return data
+    mapping = {name: b"verovioId" + str(index).encode() for index, name in enumerate(ids)}
+    token = rb'(?<![\w-])(?:' + b"|".join(map(re.escape, sorted(ids, key=len, reverse=True))) + rb')(?![\w-])'
 
-    return re.sub(rb"<svg\b.*?</svg>", normalize_svg, data, flags=re.S)
+    def normalize_svg(match):
+        svg = re.sub(continuation, lambda value: b"id-" + mapping[value[1]], match[0])
+        return re.sub(token, lambda value: mapping[value[0]], svg)
+
+    return re.sub(svg_pattern, normalize_svg, data, flags=re.S)
 
 
 def compare(pdf, page_range, detector, kotlin, root):
@@ -46,7 +51,7 @@ def compare(pdf, page_range, detector, kotlin, root):
     names = sorted(p.name for p in reference.iterdir())
     if names != sorted(p.name for p in (root / "kotlin").iterdir()):
         raise AssertionError("Output file names differ")
-    for name in names:
+    for name in sorted(names, key=lambda name: name.endswith(".html")):
         expected = (reference / name).read_bytes()
         actual = (root / "kotlin" / name).read_bytes()
         if name.endswith(".html"):
