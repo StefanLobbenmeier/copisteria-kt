@@ -10,8 +10,8 @@ repositories {
     mavenCentral()
 }
 
-group = "io.github.StefanLobbenmeier"
-version = providers.gradleProperty("releaseVersion").getOrElse("0.1.0-alpha.2")
+group = "io.github.stefanlobbenmeier"
+version = providers.gradleProperty("releaseVersion").getOrElse("0.1.0-alpha.3")
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17
@@ -41,7 +41,10 @@ tasks.jar {
 }
 
 mavenPublishing {
-    publishToMavenCentral(automaticRelease = false)
+    publishToMavenCentral(
+        automaticRelease = false,
+        validateDeployment = com.vanniktech.maven.publish.DeploymentValidation.VALIDATED,
+    )
     signAllPublications()
     pom {
         name.set("Copisteria Kotlin")

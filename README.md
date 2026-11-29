@@ -25,7 +25,7 @@ Use trusted checkpoints from KobiMusic. The upstream PyTorch loader deserializes
 
 ## Kotlin API
 
-Maven Central release coordinates are `io.github.StefanLobbenmeier:copisteria-kt:0.1.0-alpha.2`.
+Maven Central release coordinates are `io.github.stefanlobbenmeier:copisteria-kt:0.1.0-alpha.3`.
 
 ```kotlin
 import io.github.stefanlobbenmeier.copisteria.Copisteria
