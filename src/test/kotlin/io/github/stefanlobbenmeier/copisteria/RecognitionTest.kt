@@ -36,7 +36,9 @@ class RecognitionTest {
                 val result = reader.runPage(input, work)
                 assertEquals("staff", result.page)
                 assertTrue(result.symbols > 0)
-                assertTrue(Files.readString(work.resolve("staff.musicxml")).contains("<score-partwise"))
+                val musicXml = Files.readString(work.resolve("staff.musicxml"))
+                assertTrue(musicXml.contains("<score-partwise"))
+                assertTrue(musicXml.contains("<pitch>"), "The generated staff must contain recognized pitched notes")
                 assertTrue(Files.isRegularFile(work.resolve("staff.reading.json")))
                 assertTrue(Files.isRegularFile(work.resolve("staff.html")))
             }
