@@ -4,6 +4,11 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      staged_version:
+        description: Version to verify without uploading again
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -14,7 +19,7 @@ concurrency:
 
 jobs:
   stage:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') && inputs.staged_version == ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -40,3 +45,20 @@ jobs:
             exit 1
           fi
           ./gradlew check publishToMavenCentral -PreleaseVersion="$version"
+      - name: Verify Central Portal validation
+        env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+        run: tools/check-central-deployment.sh "${GITHUB_REF_NAME#v}"
+
+  verify-staged:
+    if: github.event_name == 'workflow_dispatch' && inputs.staged_version != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Verify existing Central Portal deployment
+        env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          STAGED_VERSION: ${{ inputs.staged_version }}
+        run: tools/check-central-deployment.sh "$STAGED_VERSION"
