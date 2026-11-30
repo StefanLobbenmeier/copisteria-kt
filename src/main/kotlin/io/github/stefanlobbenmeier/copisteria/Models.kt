@@ -16,6 +16,13 @@ data class Page(
     val height: Int,
 )
 
+/** A page score and its emitted note IDs linked to source symbols in raster pixels. */
+data class PageTranscription(
+    val musicXml: String,
+    val reading: Reading,
+    val noteSources: Map<String, Sym>,
+)
+
 enum class Detector(val upstreamName: String) {
     Copista28m("28m"),
     Copista2m("2m"),

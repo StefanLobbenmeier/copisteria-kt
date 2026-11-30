@@ -41,6 +41,15 @@ class RecognitionTest {
                 assertTrue(musicXml.contains("<pitch>"), "The generated staff must contain recognized pitched notes")
                 assertTrue(Files.isRegularFile(work.resolve("staff.reading.json")))
                 assertTrue(Files.isRegularFile(work.resolve("staff.html")))
+
+                val transcription = reader.transcribeImage(input, pageIndex = 3)
+                val noteIds = Regex("""<note id="([^"]+)">""").findAll(transcription.musicXml)
+                    .map { it.groupValues[1] }.toList()
+                assertTrue(noteIds.isNotEmpty())
+                assertEquals(noteIds.indices.map { "p3-n$it" }, noteIds)
+                assertEquals(noteIds, transcription.noteSources.keys.toList())
+                assertTrue(transcription.noteSources.values.all { it in transcription.reading.layout.syms })
+                assertEquals(musicXml, transcription.musicXml.replace(Regex(""" id="p3-n[0-9]+""""), ""))
             }
         } finally {
             work.toFile().deleteRecursively()

@@ -9,7 +9,7 @@ internal object MusicXmlWriter {
     private data class Group(val first: Int, val last: Int, val symbol: String)
     private data class Measure(val staves: List<ScoreEvents.Bar?>)
 
-    fun write(reading: Reading): String {
+    fun write(reading: Reading, noteId: ((Sym) -> String)? = null): String {
         val layout = reading.layout
         val template = layout.systems.maxByOrNull { it.staves.size }?.staves.orEmpty()
         val plans = parts(reading, template)
@@ -43,7 +43,10 @@ internal object MusicXmlWriter {
             }
         }
         parts.forEachIndexed { index, measures ->
-            emitPart(score.sub("part", null, "id" to "P${index + 1}"), measures, plans[index].size, lengths, div, reading.layout)
+            emitPart(
+                score.sub("part", null, "id" to "P${index + 1}"),
+                measures, plans[index].size, lengths, div, reading.layout, noteId,
+            )
         }
         return score.document()
     }
@@ -539,6 +542,7 @@ internal object MusicXmlWriter {
 
     private fun emitPart(
         part: MusicXmlElement, measures: List<Measure>, staffCount: Int, lengths: List<Long?>, div: Long, layout: Layout,
+        noteId: ((Sym) -> String)?,
     ) {
         var previous: ScoreEvents.State? = null
         var previousClefs = List<String?>(staffCount) { null }
@@ -620,7 +624,10 @@ internal object MusicXmlWriter {
                         }
                         event.before.forEach { emitDirection(xml, it, staff) }
                         val duration = if (event.kind == "mRest") barEnd else event.duration
-                        emitNote(xml, event, units(duration), voice, staff, !printed)
+                        val note = emitNote(xml, event, units(duration), voice, staff, !printed)
+                        if (noteId != null && event.kind == "note" && event.symbol.i >= 0 && !event.copied) {
+                            note.set("id", noteId(event.symbol))
+                        }
                         event.after.forEach { emitDirection(xml, it, staff) }
                         if (!event.chord) cursor += duration
                     }
@@ -696,7 +703,7 @@ internal object MusicXmlWriter {
 
     private fun emitNote(
         measure: MusicXmlElement, event: ScoreEvents.Event, duration: Long, voice: Int, staff: Int?, wholeRest: Boolean,
-    ) {
+    ): MusicXmlElement {
         val note = measure.sub("note")
         when (event.grace) {
             "none" -> Unit
@@ -755,6 +762,7 @@ internal object MusicXmlWriter {
             marks("technical", event.marks.mapNotNull { ScoreEvents.TECHNIQUES[it] })
             if ("fermata" in event.marks) notations.sub("fermata")
         }
+        return note
     }
 
     private val BEAM_LEVEL = mapOf("eighth" to 1, "16th" to 2, "32nd" to 3, "64th" to 4, "128th" to 5)

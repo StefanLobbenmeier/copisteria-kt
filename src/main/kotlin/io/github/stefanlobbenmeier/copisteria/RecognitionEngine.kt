@@ -27,7 +27,7 @@ internal class RecognitionEngine(
         { name, inputs -> infer(directory, detector, name, inputs) },
     )
 
-    fun run(image: BufferedImage, music: Boolean): Pair<String, Reading> {
+    fun run(image: BufferedImage): Reading {
         val width = image.width
         val height = image.height
         val pixels = ByteArray(width * height)
@@ -47,8 +47,7 @@ internal class RecognitionEngine(
                 pixels[at++] = luminance.toByte()
             }
         }
-        val reading = pipeline.recognize(pixels, width, height)
-        return (if (music) MusicXmlWriter.write(reading) else "") to reading
+        return pipeline.recognize(pixels, width, height)
     }
 
     private fun infer(directory: Path, detector: Detector, name: String, inputs: Map<String, Tensor>): Map<String, Tensor> {

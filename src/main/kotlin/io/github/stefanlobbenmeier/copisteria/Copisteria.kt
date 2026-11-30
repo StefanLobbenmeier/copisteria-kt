@@ -33,19 +33,36 @@ class Copisteria(
     @Synchronized
     fun transcribe(path: Path, pageNo: Int? = null, texts: List<TextBox>? = null): String {
         require(texts.isNullOrEmpty()) { "The ONNX reader does not support OCR text boxes" }
-        return recognize(page(path, pageNo), true).first
+        return MusicXmlWriter.write(recognize(page(path, pageNo).path))
     }
 
     /** Reads symbol evidence. The exported graphs do not include attention maps. */
     @Synchronized
     @Suppress("UNUSED_PARAMETER")
     fun read(path: Path, pageNo: Int? = null, attention: Boolean = true): Reading =
-        recognize(page(path, pageNo), false).second
+        recognize(page(path, pageNo).path)
+
+    /**
+     * Transcribes an already rasterized page and associates written MusicXML note IDs with
+     * source symbols. [pageIndex] is the zero-based position of this image in the score.
+     */
+    @Synchronized
+    fun transcribeImage(path: Path, pageIndex: Int): PageTranscription {
+        require(pageIndex >= 0) { "Page index must be nonnegative" }
+        checkOpen()
+        val reading = recognize(path.toAbsolutePath().normalize())
+        val sources = linkedMapOf<String, Sym>()
+        val musicXml = MusicXmlWriter.write(reading) { symbol ->
+            "p${pageIndex}-n${sources.size}".also { sources[it] = symbol }
+        }
+        return PageTranscription(musicXml, reading, sources.toMap())
+    }
 
     @Synchronized
     fun runPage(path: Path, out: Path, pageNo: Int? = null): PageResult {
         val page = page(path, pageNo)
-        val (musicXml, reading) = recognize(page, true)
+        val reading = recognize(page.path)
+        val musicXml = MusicXmlWriter.write(reading)
         val changes = reading.tok.mapNotNull { (id, token) ->
             val symbol = reading.layout.syms[id]
             val heads = Json.encodeToJsonElement(token).jsonObject
@@ -105,9 +122,9 @@ class Copisteria(
         Files.writeString(out.resolve("index.html"), html)
     }
 
-    private fun recognize(page: Page, music: Boolean): Pair<String, Reading> {
-        val image = ImageIO.read(page.path.toFile()) ?: throw IOException("Unsupported page image ${page.path}")
-        return engine.value.run(image, music)
+    private fun recognize(path: Path): Reading {
+        val image = ImageIO.read(path.toFile()) ?: throw IOException("Unsupported page image $path")
+        return engine.value.run(image)
     }
 
     private fun writeViewer(page: Page, out: Path) {
