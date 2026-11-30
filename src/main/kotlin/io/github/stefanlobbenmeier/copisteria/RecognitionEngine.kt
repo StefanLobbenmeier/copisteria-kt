@@ -58,6 +58,10 @@ internal class RecognitionEngine(
                 InkPixels.paperProfiles(readBytes(args[0]), args[1].asInt(), args[2].asInt(),
                     args[3].asInt(), args[4].asInt(), args[5].asInt(), args[6].asInt())
             })
+            bindings.putMember("paintFrame", ProxyExecutable { args ->
+                InkPixels.paintFrame(readBytes(args[0]), args[1].asBoolean(), args[2].asInt(), args[3].asInt(),
+                    args[4].asInt(), args[5].asInt(), args[6].asInt(), args[7].asInt())
+            })
             recognize = bindings.getMember("recognize")
         } catch (error: Exception) {
             context.close()

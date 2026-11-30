@@ -70,24 +70,10 @@ export function unframe(img) {
 	if ((x0 === 0 && y0 === 0 && x1 === W && y1 === H) || x1 <= x0 || y1 <= y0) {
 		return img;
 	}
-	const inside = [];
-	for (let y = y0; y < y1; y++) {
-		for (let x = x0; x < x1; x++) {
-			inside.push(img.data[y * W + x]);
-		}
-	}
-	let fill = median(inside);
-	const out = new img.data.constructor(img.data.length);
-	if (out instanceof Uint8Array) {
-		fill = Math.trunc(fill);
-	}
-	out.fill(fill);
-	for (let y = y0; y < y1; y++) {
-		for (let x = x0; x < x1; x++) {
-			out[y * W + x] = img.data[y * W + x];
-		}
-	}
-	return { data: out, width: W, height: H };
+	const floating = img.data instanceof Float32Array;
+	const output = globalThis.paintFrame(arrayBuffer(img.data), floating, W, H, x0, y0, x1, y1);
+	const data = floating ? new Float32Array(output) : new Uint8Array(output);
+	return { data, width: W, height: H };
 }
 
 /** Ink pixels of a page (0/1), frame excluded. */

@@ -19,7 +19,7 @@ With a manual download, place `copista-meta.json`, `copista-evidence.onnx`, and 
 ## Kotlin API
 
 ```kotlin
-implementation("io.github.stefanlobbenmeier:copisteria-kt:0.2.0-alpha.1")
+implementation("io.github.stefanlobbenmeier:copisteria-kt:0.2.0-alpha.2")
 ```
 
 ```kotlin

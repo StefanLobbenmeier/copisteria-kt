@@ -11,18 +11,19 @@ internal object InkPixels {
         val output = ByteBuffer.allocateDirect(count)
         if (floating) {
             val values = FloatArray(count)
-            ByteBuffer.wrap(bytes).order(order).asFloatBuffer().get(values)
-            val sorted = values.sortedArray()
+            val source = ByteBuffer.wrap(bytes).order(order).asFloatBuffer()
+            source.get(values).rewind()
+            values.sort()
             fun percentile(q: Double): Double {
                 val index = (count - 1) * q
                 val lower = index.toInt()
-                val left = sorted[lower].toDouble()
-                val right = sorted[(lower + 1).coerceAtMost(count - 1)].toDouble()
+                val left = values[lower].toDouble()
+                val right = values[(lower + 1).coerceAtMost(count - 1)].toDouble()
                 return left + (right - left) * (index - lower)
             }
             val paper = percentile(0.5)
             val threshold = paper - 0.35 * maxOf(1.0, paper - percentile(0.01))
-            for (value in values) output.put(if (value < threshold) 1 else 0)
+            while (source.hasRemaining()) output.put(if (source.get() < threshold) 1 else 0)
         } else {
             val histogram = IntArray(256)
             for (value in bytes) histogram[value.toInt() and 255]++
@@ -32,6 +33,50 @@ internal object InkPixels {
         }
         output.flip()
         return output
+    }
+
+    fun paintFrame(
+        bytes: ByteArray,
+        floating: Boolean,
+        width: Int,
+        height: Int,
+        x0: Int,
+        y0: Int,
+        x1: Int,
+        y1: Int,
+    ): ByteBuffer {
+        val fill: Double
+        if (floating) {
+            val source = ByteBuffer.wrap(bytes).order(ByteOrder.nativeOrder()).asFloatBuffer()
+            val inside = FloatArray((x1 - x0) * (y1 - y0))
+            for (y in y0 until y1) {
+                source.get(y * width + x0, inside, (y - y0) * (x1 - x0), x1 - x0)
+            }
+            inside.sort()
+            fill = (inside[(inside.size - 1) / 2].toDouble() + inside[inside.size / 2]) / 2
+        } else {
+            val histogram = IntArray(256)
+            for (y in y0 until y1) {
+                for (x in x0 until x1) histogram[bytes[y * width + x].toInt() and 255]++
+            }
+            fill = StaffProfile.percentile(histogram, (x1 - x0) * (y1 - y0), 0.5)
+        }
+        val output = ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder())
+        val stride = if (floating) Float.SIZE_BYTES else 1
+        val fillByte = fill.toInt().toByte()
+        for (y in 0 until height) {
+            for (x in 0 until width) {
+                val i = (y * width + x) * stride
+                if (x in x0 until x1 && y in y0 until y1) {
+                    output.put(bytes, i, stride)
+                } else if (floating) {
+                    output.putFloat(fill.toFloat())
+                } else {
+                    output.put(fillByte)
+                }
+            }
+        }
+        return output.flip()
     }
 
     fun paperProfiles(mask: ByteArray, width: Int, height: Int, x0: Int, y0: Int, x1: Int, y1: Int): ByteBuffer {
