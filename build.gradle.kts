@@ -28,9 +28,6 @@ kotlin {
 dependencies {
     api("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
     implementation("com.microsoft.onnxruntime:onnxruntime:1.32.0")
-    implementation("org.graalvm.polyglot:polyglot:25.0.5")
-    runtimeOnly("org.graalvm.js:js-language:25.0.5")
-    runtimeOnly("org.graalvm.truffle:truffle-runtime:25.0.5")
     testImplementation(kotlin("test"))
 }
 

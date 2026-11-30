@@ -2,7 +2,7 @@
 
 Kotlin/JVM API and CLI for reading sheet music and writing MusicXML. It uses KobiMusic’s [Copisteria](https://github.com/kobimusic/copisteria) models, distributed as ONNX graphs by [MusicOCR](https://huggingface.co/pauldubois98/musicocr-models).
 
-The runtime uses Kotlin for PDF handling and the public API, ONNX Runtime for inference, and MusicOCR’s Apache-2.0 JavaScript reader embedded in the JVM through GraalJS. Install a Java 17+ runtime on Linux x86-64 or ARM64, Apple Silicon macOS, or Windows x86-64. PDF input also needs Poppler (`brew install poppler` or `apt install poppler-utils` on Debian and Ubuntu). Python, PyTorch, and Node.js are unnecessary for inference.
+The runtime is implemented in Kotlin and uses ONNX Runtime for inference. Install a Java 17+ runtime on Linux x86-64 or ARM64, Apple Silicon macOS, or Windows x86-64. PDF input also needs Poppler (`brew install poppler` or `apt install poppler-utils` on Debian and Ubuntu). Python, PyTorch, Node.js, and GraalJS are unnecessary for inference.
 
 ## Model setup
 
@@ -36,7 +36,7 @@ Copisteria(Path.of("models"), Detector.Copista28m).use { reader ->
 }
 ```
 
-Pass an image path and omit `pageNo` for image input. A session reuses the loaded inference graphs and cleans up PDF rasters on close. The models expose symbol evidence but omit attention maps, so `Reading.attn` is empty. The JavaScript reader has no OCR annotation support. The `texts` argument therefore accepts an empty list or null.
+Pass an image path and omit `pageNo` for image input. A session reuses the loaded inference graphs and cleans up PDF rasters on close. The models expose symbol evidence but omit attention maps, so `Reading.attn` is empty. OCR annotations are not supported yet. The `texts` argument therefore accepts an empty list or null.
 
 ## CLI
 
@@ -61,4 +61,4 @@ A `v<version>` tag builds, signs, and validates the artifacts in [Central Portal
 
 ## License
 
-Apache License 2.0. Based on [Copisteria by KobiMusic](https://github.com/kobimusic/copisteria) and the [MusicOCR JavaScript port](https://github.com/pauldubois98/OpticalMusicRecognition). The [LICENSE](LICENSE) and [NOTICE](NOTICE) are included in the JAR.
+Apache License 2.0. Based on [Copisteria by KobiMusic](https://github.com/kobimusic/copisteria) and [MusicOCR](https://github.com/pauldubois98/OpticalMusicRecognition). The [LICENSE](LICENSE) and [NOTICE](NOTICE) are included in the JAR.
