@@ -24,9 +24,11 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v6
       - run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - run: tools/download-models.sh models 2m
       - name: Validate and upload for manual release
         shell: bash
         env:
+          COPISTERIA_MODELS: ${{ github.workspace }}/models
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.MAVEN_SIGNING_KEY }}

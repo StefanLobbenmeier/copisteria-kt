@@ -1,0 +1,47 @@
+package io.github.stefanlobbenmeier.copisteria
+
+import java.awt.Color
+import java.awt.image.BufferedImage
+import java.nio.file.Files
+import java.nio.file.Path
+import javax.imageio.ImageIO
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class RecognitionTest {
+    @Test
+    fun readsGeneratedStaffWithOnnxModels() {
+        val models = java.lang.System.getenv("COPISTERIA_MODELS") ?: return
+        val work = Files.createTempDirectory("copisteria-onnx-test-")
+        try {
+            val page = BufferedImage(640, 480, BufferedImage.TYPE_BYTE_GRAY)
+            val graphics = page.createGraphics()
+            try {
+                graphics.color = Color.WHITE
+                graphics.fillRect(0, 0, page.width, page.height)
+                graphics.color = Color.BLACK
+                for (y in 160..200 step 10) graphics.drawLine(40, y, 600, y)
+                for (x in listOf(40, 320, 600)) graphics.drawLine(x, 160, x, 200)
+                for (x in 80..540 step 70) {
+                    graphics.fillOval(x, 174, 13, 9)
+                    graphics.drawLine(x + 12, 177, x + 12, 145)
+                }
+            } finally {
+                graphics.dispose()
+            }
+            val input = work.resolve("staff.png")
+            ImageIO.write(page, "png", input.toFile())
+            Copisteria(Path.of(models), Detector.Copista2m).use { reader ->
+                val result = reader.runPage(input, work)
+                assertEquals("staff", result.page)
+                assertTrue(result.symbols > 0)
+                assertTrue(Files.readString(work.resolve("staff.musicxml")).contains("<score-partwise"))
+                assertTrue(Files.isRegularFile(work.resolve("staff.reading.json")))
+                assertTrue(Files.isRegularFile(work.resolve("staff.html")))
+            }
+        } finally {
+            work.toFile().deleteRecursively()
+        }
+    }
+}

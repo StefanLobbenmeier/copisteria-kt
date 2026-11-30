@@ -3,126 +3,146 @@ package io.github.stefanlobbenmeier.copisteria
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.Base64
+import javax.imageio.ImageIO
 import kotlinx.serialization.json.*
 
-/**
- * A reusable recognition session. Calls are serialized and the model stays loaded until [close].
- * [upstream] is the trusted Copisteria source checkout with its published checkpoints.
- */
+/** Reusable session for the exported Copista ONNX models and model metadata in [models]. */
 class Copisteria(
-    upstream: Path,
-    python: Path = Path.of("python3"),
+    models: Path,
     detector: Detector = Detector.Copista28m,
-    device: String = "cpu",
-    evidence: Path? = null,
 ) : AutoCloseable {
-    private val process: Process
-    private val workspace: Path
-    private val scanner: PageScanner
-    private val input: java.io.BufferedWriter
-    private val output: java.io.BufferedReader
+    private val workspace = Files.createTempDirectory("copisteria-kt-")
+    private val scanner = PageScanner(workspace)
+    private val engine = lazy { RecognitionEngine(models.toAbsolutePath().normalize(), detector, workspace) }
     private var closed = false
-
-    init {
-        val home = upstream.toAbsolutePath().normalize()
-        require(Files.isRegularFile(home.resolve("src/copisteria/pipeline.py"))) {
-            "Expected a Copisteria source checkout at $home"
-        }
-        workspace = Files.createTempDirectory("copisteria-kt-")
-        scanner = PageScanner(workspace)
-        var child: Process? = null
-        try {
-            val script = workspace.resolve("copisteria_worker.py")
-            checkNotNull(javaClass.getResourceAsStream("/copisteria_worker.py")).use {
-                Files.copy(it, script)
-            }
-            val executable = if (python.nameCount == 1 && !python.isAbsolute) python else python.toAbsolutePath()
-            process = ProcessBuilder(
-                executable.toString(), "-u", script.toString(), home.toString(), detector.upstreamName, device,
-                evidence?.toAbsolutePath()?.toString().orEmpty(),
-            ).redirectError(ProcessBuilder.Redirect.INHERIT).start()
-            child = process
-            input = process.outputWriter(Charsets.UTF_8)
-            output = process.inputReader(Charsets.UTF_8)
-            if (output.readLine() != """{"ok":true}""") {
-                throw IOException("Copisteria worker failed to start. See its stderr for details.")
-            }
-        } catch (error: Exception) {
-            child?.destroyForcibly()?.waitFor()
-            workspace.toFile().deleteRecursively()
-            throw error
-        }
-    }
 
     @Synchronized
     fun pageCount(pdf: Path): Int {
-        check(!closed) { "Copisteria session is closed" }
+        checkOpen()
         return scanner.pageCount(pdf.toAbsolutePath().normalize())
     }
 
     @Synchronized
     fun page(path: Path, pageNo: Int? = null): Page {
-        check(!closed) { "Copisteria session is closed" }
+        checkOpen()
         require(pageNo == null || pageNo >= 1) { "PDF page numbers are one-based" }
         return scanner.page(path.toAbsolutePath().normalize(), pageNo)
     }
 
-    fun transcribe(path: Path, pageNo: Int? = null, texts: List<TextBox>? = null): String =
-        request("transcribe", path, pageNo) {
-            if (texts != null) put("texts", Json.encodeToJsonElement(texts))
-        }.jsonPrimitive.content
+    @Synchronized
+    fun transcribe(path: Path, pageNo: Int? = null, texts: List<TextBox>? = null): String {
+        require(texts.isNullOrEmpty()) { "The ONNX reader does not support OCR text boxes" }
+        return recognize(page(path, pageNo), true).first
+    }
 
+    /** Reads symbol evidence. The exported graphs do not include attention maps. */
+    @Synchronized
+    @Suppress("UNUSED_PARAMETER")
     fun read(path: Path, pageNo: Int? = null, attention: Boolean = true): Reading =
-        Json.decodeFromJsonElement(request("read", path, pageNo) { put("attention", attention) })
+        recognize(page(path, pageNo), false).second
 
-    fun runPage(path: Path, out: Path, pageNo: Int? = null): PageResult =
-        Json.decodeFromJsonElement(request("runPage", path, pageNo) { put("out", out.toAbsolutePath().toString()) })
-
-    /** Updates the HTML and JSON indexes in an output directory. */
-    fun index(out: Path, pages: List<PageResult>) {
-        request("index", out) { put("pages", Json.encodeToJsonElement(pages)) }
+    @Synchronized
+    fun runPage(path: Path, out: Path, pageNo: Int? = null): PageResult {
+        val page = page(path, pageNo)
+        val (musicXml, reading) = recognize(page, true)
+        val changes = reading.tok.mapNotNull { (id, token) ->
+            val symbol = reading.layout.syms[id]
+            val heads = Json.encodeToJsonElement(token).jsonObject
+            val differences = buildJsonObject {
+                for ((name, value) in heads) {
+                    val head = value as? JsonObject ?: continue
+                    val det = head["det"] ?: continue
+                    val final = head["v"] ?: continue
+                    if (det != final) put(name, JsonArray(listOf(det, final, head["ev"] ?: JsonNull)))
+                }
+                val real = token.real
+                if (symbol.fam != "measure" && (real.det >= 0.5) != (real.p >= 0.5)) {
+                    put("real", JsonArray(listOf(JsonPrimitive(real.det), JsonPrimitive(real.p), JsonPrimitive(real.ev))))
+                }
+            }
+            if (differences.isEmpty()) null else buildJsonObject {
+                put("sym", id)
+                put("cls", symbol.cls)
+                put("box", Json.encodeToJsonElement(symbol.box))
+                put("staff", symbol.staff)
+                put("bar", symbol.bar)
+                put("diffs", differences)
+                put("context", JsonArray(emptyList()))
+            }
+        }
+        val summary = PageResult(page.stem, reading.tok.size, changes.size, reading.layout.staves.size, reading.layout.systems.size)
+        val stem = page.stem
+        Files.createDirectories(out)
+        Files.writeString(out.resolve("$stem.musicxml"), musicXml)
+        Files.writeString(out.resolve("$stem.reading.json"), buildJsonObject {
+            put("tokens", Json.encodeToJsonElement(reading.tok))
+            put("changes", JsonArray(changes))
+            put("staves", summary.staves)
+            put("systems", summary.systems)
+        }.toString())
+        writeViewer(page, out)
+        return summary
     }
 
     @Synchronized
-    private fun request(
-        operation: String,
-        path: Path,
-        pageNo: Int? = null,
-        extra: JsonObjectBuilder.() -> Unit = {},
-    ): JsonElement {
-        check(!closed) { "Copisteria session is closed" }
-        val image = if (pageNo == null) path.toAbsolutePath().normalize() else page(path, pageNo).path
-        val message = buildJsonObject {
-            put("op", operation)
-            put("path", image.toString())
-            extra()
+    fun index(out: Path, pages: List<PageResult>) {
+        checkOpen()
+        Files.createDirectories(out)
+        val index = out.resolve("index.json")
+        val previous = if (Files.exists(index)) Json.decodeFromString<List<PageResult>>(Files.readString(index)) else emptyList()
+        val entries = (previous + pages).associateBy { it.page }.values
+        Files.writeString(index, Json.encodeToString(entries))
+        val html = buildString {
+            append("""<!doctype html><meta charset="utf-8"><title>Copisteria pages</title><h1>Copisteria pages</h1><ul>""")
+            for (entry in entries.sortedBy { it.page }) {
+                val page = escape(entry.page)
+                val href = escape(urlComponent(entry.page))
+                append("""<li><a href="$href.html">$page</a> · ${entry.staves} staves · ${entry.symbols} symbols</li>""")
+            }
+            append("</ul>")
         }
-        input.write(message.toString())
-        input.newLine()
-        input.flush()
-        val line = output.readLine() ?: throw IOException("Copisteria worker exited. See its stderr for details.")
-        val reply = Json.parseToJsonElement(line).jsonObject
-        reply["error"]?.let { throw IOException(it.jsonPrimitive.content) }
-        return reply.getValue("result")
+        Files.writeString(out.resolve("index.html"), html)
     }
+
+    private fun recognize(page: Page, music: Boolean): Pair<String, Reading> {
+        val image = ImageIO.read(page.path.toFile()) ?: throw IOException("Unsupported page image ${page.path}")
+        return engine.value.run(image, music)
+    }
+
+    private fun writeViewer(page: Page, out: Path) {
+        val content = java.io.ByteArrayOutputStream()
+        ImageIO.write(ImageIO.read(page.path.toFile()), "png", content)
+        val encoded = Base64.getEncoder().encodeToString(content.toByteArray())
+        val title = escape(page.stem)
+        val href = escape(urlComponent(page.stem))
+        Files.writeString(out.resolve("${page.stem}.html"), """
+            <!doctype html><meta charset="utf-8"><title>$title</title>
+            <style>body{font:16px system-ui;margin:2rem}img{max-width:100%;height:auto}</style>
+            <h1>$title</h1>
+            <p><a href="$href.musicxml">MusicXML</a> · <a href="$href.reading.json">Reading JSON</a></p>
+            <img alt="Source page" src="data:image/png;base64,$encoded">
+        """.trimIndent())
+    }
+
+    private fun checkOpen() = check(!closed) { "Copisteria session is closed" }
 
     @Synchronized
     override fun close() {
         if (closed) return
         closed = true
-        process.destroyForcibly()
         try {
-            process.waitFor()
+            if (engine.isInitialized()) engine.value.close()
         } finally {
-            try {
-                input.close()
-            } finally {
-                try {
-                    output.close()
-                } finally {
-                    workspace.toFile().deleteRecursively()
-                }
-            }
+            workspace.toFile().deleteRecursively()
         }
+    }
+
+    private companion object {
+        fun escape(value: String): String = value.replace("&", "&amp;").replace("<", "&lt;")
+            .replace(">", "&gt;").replace("\"", "&quot;")
+
+        fun urlComponent(value: String): String =
+            java.net.URLEncoder.encode(value, Charsets.UTF_8).replace("+", "%20")
     }
 }

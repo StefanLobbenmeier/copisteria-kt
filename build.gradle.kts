@@ -11,7 +11,7 @@ repositories {
 }
 
 group = "io.github.stefanlobbenmeier"
-version = providers.gradleProperty("releaseVersion").getOrElse("0.1.0-alpha.3")
+version = providers.gradleProperty("releaseVersion").getOrElse("0.2.0-alpha.1")
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17
@@ -27,11 +27,19 @@ kotlin {
 
 dependencies {
     api("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
+    implementation("com.microsoft.onnxruntime:onnxruntime:1.32.0")
+    implementation("org.graalvm.polyglot:polyglot:25.0.5")
+    runtimeOnly("org.graalvm.polyglot:js-community:25.0.5")
     testImplementation(kotlin("test"))
 }
 
 application {
     mainClass = "io.github.stefanlobbenmeier.copisteria.MainKt"
+    applicationDefaultJvmArgs = listOf("--enable-native-access=ALL-UNNAMED")
+}
+
+tasks.test {
+    inputs.property("copistaModels", providers.environmentVariable("COPISTERIA_MODELS").orElse(""))
 }
 
 tasks.jar {

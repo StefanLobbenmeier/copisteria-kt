@@ -33,8 +33,8 @@ data class Sym(
     val n: Int,
     val box: Box,
     val attrs: JsonObject,
-    @SerialName("attr_p") val attrP: JsonObject,
-    @SerialName("attr_dist") val attrDist: JsonObject,
+    val attrP: JsonObject,
+    val attrDist: JsonObject,
     val staff: Int,
     val bar: Int,
     val synthetic: Boolean,
@@ -56,7 +56,7 @@ data class Staff(
     val x1: Double,
     val system: Int,
     val pos: Int,
-    @SerialName("line_x0") val lineX0: Double?,
+    val lineX0: Double?,
 ) {
     val mid: Double get() = (y0 + y1) / 2
 }

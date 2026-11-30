@@ -7,12 +7,12 @@ import kotlinx.serialization.json.Json
 fun main(args: Array<String>) {
     if (args.isEmpty() || args.contentEquals(arrayOf("--help"))) {
         println("Usage: copisteria-kt <image | --pdf score.pdf> [--range 1-4] [--out directory] [--detector 28m|2m]")
-        println("Set COPISTERIA_HOME to the upstream checkout and COPISTERIA_PYTHON to its Python executable.")
+        println("Set COPISTERIA_MODELS to the directory with the Copista ONNX models.")
         return
     }
     val options = mutableMapOf<String, String>()
     val pages = mutableListOf<Path>()
-    val flags = setOf("--pdf", "--range", "--out", "--detector", "--device", "--model")
+    val flags = setOf("--pdf", "--range", "--out", "--detector", "--models")
     var index = 0
     while (index < args.size) {
         val arg = args[index++]
@@ -37,11 +37,10 @@ fun main(args: Array<String>) {
         ?: error("Unknown detector $detectorName, expected 28m or 2m")
     val out = Path.of(options["--out"] ?: "out")
     Copisteria(
-        upstream = Path.of(checkNotNull(java.lang.System.getenv("COPISTERIA_HOME")) { "Set COPISTERIA_HOME" }),
-        python = Path.of(java.lang.System.getenv("COPISTERIA_PYTHON") ?: "python3"),
+        models = Path.of(options["--models"] ?: checkNotNull(java.lang.System.getenv("COPISTERIA_MODELS")) {
+            "Set COPISTERIA_MODELS or pass --models"
+        }),
         detector = detector,
-        device = options["--device"] ?: "cpu",
-        evidence = options["--model"]?.let(Path::of),
     ).use { reader ->
         if (pdf != null) require(end <= reader.pageCount(pdf)) { "PDF range exceeds the number of pages" }
         val results = buildList {
