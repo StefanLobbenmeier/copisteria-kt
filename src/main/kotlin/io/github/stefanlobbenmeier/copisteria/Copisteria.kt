@@ -52,10 +52,11 @@ class Copisteria(
         checkOpen()
         val reading = recognize(path.toAbsolutePath().normalize())
         val sources = linkedMapOf<String, Sym>()
-        val musicXml = MusicXmlWriter.write(reading) { symbol ->
+        val partLayout = MusicXmlWriter.partLayout(reading)
+        val musicXml = MusicXmlWriter.write(reading, partLayout) { symbol ->
             "p${pageIndex}-n${sources.size}".also { sources[it] = symbol }
         }
-        return PageTranscription(musicXml, reading, sources.toMap())
+        return PageTranscription(musicXml, reading, sources.toMap(), partLayout)
     }
 
     @Synchronized

@@ -21,6 +21,14 @@ data class PageTranscription(
     val musicXml: String,
     val reading: Reading,
     val noteSources: Map<String, Sym>,
+    val partLayout: ScorePartLayout,
+)
+
+/** Maps logical part positions to the physical staves present in each printed system. */
+data class ScorePartLayout(
+    val template: List<Int>,
+    val parts: List<List<Int>>,
+    val systems: List<Map<Int, Int>>,
 )
 
 enum class Detector(val upstreamName: String) {
