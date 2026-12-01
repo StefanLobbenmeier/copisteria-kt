@@ -67,9 +67,12 @@ class Copisteria(
     fun transcribeImage(
         path: Path, pageIndex: Int, correctOctaveClefs: Boolean, recoverNotation: Boolean, correctStaffLayout: Boolean,
         texts: List<TextBox>,
-    ): PageTranscription = transcribeImage(path, pageIndex, correctOctaveClefs, recoverNotation, correctStaffLayout) { _, layout, _ ->
-        PageWritingOptions(layout, texts)
+    ): PageTranscription = transcribeImage(path, pageIndex, correctOctaveClefs, recoverNotation, correctStaffLayout) { reading, layout, _ ->
+        PageWritingOptions(if (texts.isEmpty()) layout else partLayout(reading, texts), texts)
     }
+
+    /** Places the recognized staves within parts using the supplied positioned labels. */
+    fun partLayout(reading: Reading, texts: List<TextBox>): ScorePartLayout = MusicXmlWriter.partLayout(reading, texts)
 
     /** Allows the caller to interpret the raster and recognized staves before writing. Treat the raster as read-only. */
     @Synchronized

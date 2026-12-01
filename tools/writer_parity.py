@@ -14,10 +14,10 @@ from tempfile import TemporaryDirectory
 
 from copisteria.front import Layout, Staff, Sym, System
 from copisteria.read import Reading
-from copisteria.write import write
+from copisteria.write import _align_systems, _plan_parts, write
 
 
-def prepare(snapshot, destination, legacy_ties):
+def prepare(snapshot, destination, legacy_ties, alignment_texts):
     reading = json.loads(snapshot.read_text())["reading"]
     layout = reading["layout"]
     source_layout = Layout(
@@ -32,7 +32,9 @@ def prepare(snapshot, destination, legacy_ties):
         }
     )
     tokens = {int(index): token for index, token in reading["tok"].items()}
-    reference = write(Reading(source_layout, tokens))
+    decoded = Reading(source_layout, tokens)
+    reference = write(decoded)
+    placement = _align_systems(decoded, _plan_parts(decoded), alignment_texts)
     for symbol in layout["syms"]:
         symbol["attrP"] = symbol.pop("attr_p")
         symbol["attrDist"] = symbol.pop("attr_dist")
@@ -40,7 +42,9 @@ def prepare(snapshot, destination, legacy_ties):
         staff["lineX0"] = staff.pop("line_x0")
     # Neither writer reads attention weights.
     reading["attn"] = {}
-    destination.with_suffix(".json").write_text(json.dumps(dict(reading=reading, legacyTies=legacy_ties)))
+    destination.with_suffix(".json").write_text(json.dumps(dict(
+        reading=reading, legacyTies=legacy_ties, alignmentTexts=alignment_texts, placement=placement,
+    )))
     destination.with_suffix(".musicxml").write_text(reference)
 
 
@@ -48,6 +52,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, nargs="+")
     parser.add_argument("--legacy-ties", action="store_true", help="use the tie rule from the pinned Rechoir worker")
+    parser.add_argument("--alignment-text", type=Path, help="JSON text boxes to test staff placement on one snapshot")
     args = parser.parse_args()
     snapshots = sorted({
         snapshot.resolve()
@@ -56,11 +61,14 @@ def main():
     })
     if not snapshots:
         parser.error("No recognition snapshots found")
+    if args.alignment_text and len(snapshots) != 1:
+        parser.error("--alignment-text requires a single recognition snapshot")
+    alignment_texts = json.loads(args.alignment_text.read_text()) if args.alignment_text else []
     with TemporaryDirectory(prefix="copisteria-writer-parity-") as directory:
         for index, snapshot in enumerate(snapshots, 1):
             name = f"{index}-{snapshot.stem}"
             print(f"{name} = {snapshot}", flush=True)
-            prepare(snapshot, Path(directory) / name, args.legacy_ties)
+            prepare(snapshot, Path(directory) / name, args.legacy_ties, alignment_texts)
         root = Path(__file__).resolve().parents[1]
         result = subprocess.run(
             ["./gradlew", "test", "--tests", "*WriterParityTest"],

@@ -9,19 +9,19 @@ internal object MusicXmlWriter {
     private data class Group(val first: Int, val last: Int, val symbol: String)
     private data class Measure(val staves: List<ScoreEvents.Bar?>)
 
-    fun partLayout(reading: Reading): ScorePartLayout {
+    fun partLayout(reading: Reading, texts: List<TextBox> = emptyList()): ScorePartLayout {
         val template = reading.layout.systems.maxByOrNull { it.staves.size }?.staves.orEmpty()
         val plans = parts(reading, template)
-        return ScorePartLayout(template, plans, ScoreAlignment.align(reading, template, plans))
+        return ScorePartLayout(template, plans, ScoreAlignment.align(reading, template, plans, texts))
     }
 
     fun write(
-        reading: Reading, partLayout: ScorePartLayout = partLayout(reading),
+        reading: Reading, partLayout: ScorePartLayout? = null,
         octaveClefs: OctaveClefCorrection? = null, recovery: NotationRecovery? = null,
         texts: List<TextBox> = emptyList(), legacyTies: Boolean = recovery != null, noteId: ((Sym) -> String)? = null,
     ): String {
         val layout = reading.layout
-        val (template, plans, placement) = partLayout
+        val (template, plans, placement) = partLayout ?: partLayout(reading, texts)
         val groups = groups(reading, template, plans)
         fun build(opening: String?, fit: MutableList<Double>?) =
             plans.map { buildPart(reading, it, placement, opening, fit, octaveClefs) }

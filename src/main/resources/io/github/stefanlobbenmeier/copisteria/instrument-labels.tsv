@@ -1,0 +1,1768 @@
+# Instrument IDs and label index from KobiMusic Copisteria 5d1cd54, src/copisteria/instruments.py
+11-string-alto-guitar
+12-string-guitar
+5-string-electric-bass
+5-string-electric-bass-high-c
+6-string-electric-bass
+7-string-guitar
+Winds
+a-bass-clarinet
+a-bass-clarinet-bass-clef)
+a-bass-duduk
+a-clarinet
+a-cornet
+a-dizi
+a-duduk
+a-horn
+a-piccolo-trumpet
+a-trumpet
+ab-horn
+accordion
+acoustic-bass
+almglocken
+alphorn
+alto
+alto-bugle
+alto-c-clef
+alto-chalumeau
+alto-clarinet
+alto-cornamuse
+alto-cornett
+alto-crumhorn
+alto-flute
+alto-gemshorn
+alto-guitar
+alto-kalimba
+alto-kelhorn
+alto-mandola
+alto-recorder
+alto-sackbut
+alto-sarrusophone
+alto-saxophone
+alto-shawm
+alto-sheng
+alto-steel-drums
+alto-trombone
+alto-viol
+anvil
+archlute-14-course
+atmosphere-synth
+aulochrome
+automobile-brake-drums
+b-duduk
+bagpipe
+balalaika
+balalaika-alto
+balalaika-bass
+balalaika-contrabass
+balalaika-piccolo
+balalaika-prima
+balalaika-secunda
+bamboo-wind-chimes
+bandoneon
+banjo
+baritone
+baritone-bugle
+baritone-c-clef
+baritone-guitar
+baritone-horn
+baritone-horn-treble
+baritone-oboe
+baritone-sarrusophone
+baritone-saxophone
+baritone-ukulele
+baroque-lute-13-course
+baroque-oboe
+baroque-trumpet
+baryton
+bass
+bass-chalumeau
+bass-clarinet
+bass-cornamuse
+bass-crumhorn
+bass-drum
+bass-eb-tuba
+bass-f-tuba
+bass-flute
+bass-gemshorn
+bass-guitar
+bass-harmonica
+bass-harmonica-hohner
+bass-harmonica-huang
+bass-kelhorn
+bass-marimba
+bass-recorder
+bass-sackbut
+bass-sarrusophone
+bass-saxophone
+bass-shawm
+bass-sheng
+bass-steel-drums
+bass-synthesizer
+bass-trombone
+bass-trumpet
+basset-clarinet
+basset-horn
+bassoon
+bb-alto-ocarina
+bb-baroque-trumpet
+bb-bass-clarinet-bass-clef
+bb-bass-ophicleide
+bb-bass-trumpet
+bb-clarinet
+bb-cornet
+bb-duduk
+bb-piccolo-trumpet
+bb-soprano-ocarina
+bb-sousaphone
+bb-trumpet
+bb-tuba
+bb-tuba-treble
+bb-wagner-tuba
+bell-plate
+bells
+berda
+bflat-tin-whistle
+bongos
+bouzouki-3-course
+bouzouki-4-course
+bowed-synth
+bowl-gongs
+boy-soprano
+brac
+brass
+brass-synthesizer
+brightness-synth
+bugarija
+bugle
+c-alto-ocarina
+c-baroque-trumpet
+c-bass-ocarina
+c-bass-ophicleide
+c-bass-trumpet
+c-clarinet
+c-cornet
+c-dizi
+c-duduk
+c-quena
+c-soprano-ocarina
+c-trumpet
+c-tuba
+cabasa
+castanets
+cavaquinho
+celesta
+cello-steel-drums
+celo
+chains
+chalumeau
+chinese-cymbal
+chinese-tom-toms
+choir-synth
+cimbasso
+clarinet
+claves
+clavichord
+clavinet
+concertina
+conch
+congas
+contra-alto-clarinet
+contra-alto-flute
+contra-guitar
+contrabass
+contrabass-bugle
+contrabass-clarinet
+contrabass-flute
+contrabass-marimba
+contrabass-recorder
+contrabass-sarrusophone
+contrabass-saxophone
+contrabass-trombone
+contrabasses
+contrabassoon
+contralto
+cornamuse
+cornett
+cornettino
+countertenor
+cowbell
+crash-cymbal
+cromorne
+crotales
+crumhorn
+crystal-synth
+cuica
+cymbal
+d-baroque-trumpet
+d-clarinet
+d-dizi
+d-duduk
+d-horn
+d-quena
+d-tin-whistle
+d-trumpet
+d-violone
+danso
+db-piccolo
+didgeridoo
+double-bass
+double-contrabass-flute
+drumset
+duduk
+dulcian
+dulcimer
+e-dizi
+e-duduk
+e-horn
+e-trumpet
+eb-alto-horn
+eb-alto-ophicleide
+eb-baroque-trumpet
+eb-bass-trumpet
+eb-clarinet
+eb-contrabass-ophicleide
+eb-cornet
+eb-horn
+eb-trumpet
+eb-tuba
+eb-tuba-treble
+echoes-synth
+effect-synth
+electric-bass
+electric-guitar
+electric-guitar-treble-clef
+electric-piano
+english-flageolet
+english-horn
+erhu
+euphonium
+euphonium-bugle
+euphonium-treble
+f-alto-horn
+f-alto-ocarina
+f-alto-ophicleide
+f-baroque-trumpet
+f-dizi
+f-duduk
+f-quena
+f-soprano-ocarina
+f-trumpet
+f-tuba
+f-wagner-tuba
+fife
+finger-cymbals
+finger-snap
+fiscorn
+flageolet
+flexatone
+flugelhorn
+flute
+frame-drum
+french-flageolet
+fretless-electric-bass
+g-alto-ocarina
+g-clarinet
+g-dizi
+g-duduk
+g-horn
+g-quena
+g-soprano-ocarina
+garklein-recorder
+gemshorn
+glass-harmonica
+glass-wind-chimes
+glockenspiel
+goblins-synth
+grand-piano
+great-bass-shawm
+greatbass-crumhorn
+greatbass-kelhorn
+greatbass-recorder
+guiro
+guitar-nylon
+guitar-nylon-treble-clef
+guitar-steel
+guitar-steel-drums
+guitar-steel-treble-clef
+halo-synth
+hammond-organ
+hand-bells
+hand-clap
+harmonica
+harmonica-c12c
+harmonica-c12g
+harmonica-c12tenor-c
+harmonica-c14c
+harmonica-c16c
+harmonica-chordet
+harmonica-d10low-d
+harmonica-d12-g
+harmonica-d12a
+harmonica-d12c
+harmonica-d12d
+harmonica-d12f
+harmonica-d12high-g
+harmonium
+harp
+harpsichord
+heckelphone
+heckelphone-clarinet
+helicon
+hi-hat
+high-bb-horn
+high-c-horn
+honky-tonk-piano
+horagai
+horn
+hyperbass-flute
+irish-flute
+irish-tenor-banjo
+iron-pipes
+kalimba
+kazoo
+koto
+kuhlohorn
+low-bb-horn
+low-c-horn
+lupophone
+lute
+mallet-synthesizer
+mandocello
+mandola
+mandolin
+maracas
+marching-bass-drums
+marching-cymbals
+marching-snare
+marching-tenor-drums
+marimba
+marimba-single
+mellophon-bugle
+mellophone
+melodica
+melody-saxophone
+men
+metal-castanets
+metal-wind-chimes
+metallic-synth
+metallophone
+mezzo-soprano
+mezzo-soprano-c-clef
+mezzo-soprano-saxophone
+military-drum
+musical-glasses
+musical-saw
+new-age-synth
+nyckelharpa
+oboe
+oboe-d'amore
+oboe-da-caccia
+ocarina
+octave-mandolin
+octavin
+ondes-martenot
+ophicleide
+orff-alto-glockenspiel
+orff-alto-metallophone
+orff-alto-xylophone
+orff-bass-metallophone
+orff-bass-xylophone
+orff-soprano-glockenspiel
+orff-soprano-metallophone
+orff-soprano-xylophone
+organ
+oud
+pad-synth
+pan-flute
+pardessus-de-viole
+pedal-steel-guitar
+percussion
+percussion-synthesizer
+percussive-organ
+piano
+piccolo
+piccolo-clarinet
+piccolo-heckelphone
+piccolo-oboe
+piccolo-snare-drum
+piccolo-trumpet
+pipe-organ
+pocket-trumpet
+poly-synth
+posthorn
+prim
+quena
+quijada
+rackett
+rag-dung
+rain-synth
+ratchet
+rauschpfeife
+recorder
+reed-contrabass
+reed-organ
+ren.-tenor-lute-10-course
+ren.-tenor-lute-5-course
+ren.-tenor-lute-6-course
+ren.-tenor-lute-7-course
+ren.-tenor-lute-8-course
+ren.-tenor-lute-9-course
+ride-cymbal
+rotary-organ
+roto-toms
+sandpaper-blocks
+sarrusophone
+saw-synth
+saxhorn
+saxophone
+sci-fi-synth
+serpent
+shaker
+shamisen
+shell-wind-chimes
+shenai
+sheng
+shofar
+sine-synth
+sitar
+slap
+sleigh-bells
+slide-trumpet
+slide-whistle
+slit-drum
+snare-drum
+sopranino-chalumeau
+sopranino-rauschpfeife
+sopranino-recorder
+sopranino-sarrusophone
+sopranino-saxophone
+sopranino-shawm
+sopranissimo-saxophone
+soprano
+soprano-bugle
+soprano-c-clef
+soprano-chalumeau
+soprano-clarinet
+soprano-cornamuse
+soprano-cornett
+soprano-crumhorn
+soprano-flute
+soprano-gemshorn
+soprano-guitar
+soprano-kelhorn
+soprano-rauschpfeife
+soprano-recorder
+soprano-sarrusophone
+soprano-saxophone
+soprano-shawm
+soprano-sheng
+soprano-steel-drums
+soprano-trombone
+soundtrack-synth
+sousaphone
+splash-cymbal
+square-synth
+stamp
+steel-drums
+stones
+string-synthesizer
+strings
+subcontra-alto-flute
+subcontrabass-saxophone
+subcontrabass-tuba
+sweep-synth
+tablas
+tam-tam
+tambourine
+tarogato
+temple-blocks
+tenor
+tenor-banjo
+tenor-c-clef
+tenor-chalumeau
+tenor-cornamuse
+tenor-cornett
+tenor-crumhorn
+tenor-gemshorn
+tenor-kelhorn
+tenor-mandola
+tenor-recorder
+tenor-sackbut
+tenor-sarrusophone
+tenor-saxophone
+tenor-shawm
+tenor-sheng
+tenor-steel-drums
+tenor-trombone
+tenor-trumpet
+tenor-ukulele
+tenor-viol
+theorbo-14-course
+theremin
+thundersheet
+timbales
+timpani
+tin-whistle
+tom-toms
+toy-piano
+traverso
+treble-flute
+treble-kalimba
+treble-viol
+triangle
+trombone
+trombone-treble
+trumpet
+tuba
+tubaphone
+tubo
+tubular-bells
+tuned-gongs
+tuned-klaxon-horns
+ukulele
+ukulele-low-g
+upright-piano
+vibraphone
+vibraslap
+vienna-horn
+viola
+viola-da-gamba
+violas
+violin
+violins
+violoncello
+violoncellos
+violone
+virginal
+voice
+vuvuzela
+wagner-tuba
+warm-synth
+whip
+women
+wood-blocks
+wooden-wind-chimes
+xylomarimba
+xylophone
+10 hole a diatonic harmonica	harmonica-d12a
+10 hole c diatonic harmonica	harmonica-d12c
+10 hole d diatonic harmonica	harmonica-d12d
+10 hole f diatonic harmonica	harmonica-d12f
+10 hole g diatonic harmonica	harmonica-d12-g
+10 hole high g diatonic harmonica	harmonica-d12high-g
+10 hole low d diatonic harmonica	harmonica-d10low-d
+11 str a guit	11-string-alto-guitar
+11 string alto guitar	11-string-alto-guitar
+12 hole c chromatic harmonica	harmonica-c12c
+12 hole g chromatic harmonica	harmonica-c12g
+12 hole tenor c chromatic harmonica	harmonica-c12tenor-c
+12 str guit	12-string-guitar
+12 string guitar	12-string-guitar
+14 hole c chromatic harmonica	harmonica-c14c
+16 hole c chromatic harmonica	harmonica-c16c
+20 hole chordet harmonica	harmonica-chordet
+5 str electric bass	5-string-electric-bass
+5 str electric bass high c tenor	5-string-electric-bass-high-c
+5 string electric bass	5-string-electric-bass
+5 string electric bass high c	5-string-electric-bass-high-c
+6 str electric bass	6-string-electric-bass
+6 string electric bass	6-string-electric-bass
+7 string guitar	7-string-guitar
+a	alto
+a b cl	a-bass-clarinet
+a b du	a-bass-duduk
+a bass clarinet	a-bass-clarinet
+a bass clarinet bass clef	a-bass-clarinet-bass-clef)
+a bass duduk	a-bass-duduk
+a bu	alto-bugle
+a cha	alto-chalumeau
+a cl	alto-clarinet
+a clarinet	a-clarinet
+a cm	alto-cornamuse
+a cnt	a-cornet
+a co	alto-cornett
+a cornet	a-cornet
+a crh	alto-crumhorn
+a di	a-dizi
+a dizi	a-dizi
+a du	a-duduk
+a duduk	a-duduk
+a fl	alto-flute
+a gh	alto-gemshorn
+a guit	alto-guitar
+a hn	a-horn
+a horn	a-horn
+a kal	alto-kalimba
+a kh	alto-kelhorn
+a lt	archlute-14-course
+a mda	alto-mandola
+a piccolo trumpet	a-piccolo-trumpet
+a rec	alto-recorder
+a sack	alto-sackbut
+a sar	alto-sarrusophone
+a sax	alto-saxophone
+a sh	alto-shawm
+a she	alto-sheng
+a st dr	alto-steel-drums
+a tbn	alto-trombone
+a tpt	a-trumpet
+a trumpet	a-trumpet
+a vl	alto-viol
+ab hn	ab-horn
+ab horn	ab-horn
+acc	accordion
+accordion	accordion
+acoustic bass	acoustic-bass
+acoustic guitar	guitar-steel
+acoustic guitar treble clef	guitar-steel-treble-clef
+al bal	balalaika-alto
+almg	almglocken
+almglocken	almglocken
+alphn	alphorn
+alphorn	alphorn
+alto	alto
+alto balalaika	balalaika-alto
+alto bugle	alto-bugle
+alto c clef	alto-c-clef
+alto chalumeau	alto-chalumeau
+alto clarinet	alto-clarinet
+alto cornamuse	alto-cornamuse
+alto cornett	alto-cornett
+alto crumhorn	alto-crumhorn
+alto flute	alto-flute
+alto gemshorn	alto-gemshorn
+alto guitar	alto-guitar
+alto kalimba	alto-kalimba
+alto kelhorn	alto-kelhorn
+alto mandola	alto-mandola
+alto recorder	alto-recorder
+alto sackbut	alto-sackbut
+alto sarrusophone	alto-sarrusophone
+alto sax	alto-saxophone
+alto saxophone	alto-saxophone
+alto shawm	alto-shawm
+alto sheng	alto-sheng
+alto steel drums	alto-steel-drums
+alto trombone	alto-trombone
+alto viol	alto-viol
+anv	anvil
+anvil	anvil
+archlute	archlute-14-course
+archlute 14 course	archlute-14-course
+arpa	harp
+as	alto-saxophone
+asax	alto-saxophone
+atmosphere synth	atmosphere-synth
+atmosphere synthesizer	atmosphere-synth
+aul	aulochrome
+aulochrome	aulochrome
+aut brk dr	automobile-brake-drums
+automobile brake drums	automobile-brake-drums
+b	bass
+b bal	balalaika-bass
+b cha	bass-chalumeau
+b cl	bass-clarinet
+b cm	bass-cornamuse
+b crh	bass-crumhorn
+b d	marching-bass-drums
+b du	b-duduk
+b duduk	b-duduk
+b fl	bass-flute
+b gh	bass-gemshorn
+b guit	bass-guitar
+b kh	bass-kelhorn
+b mrm	bass-marimba
+b rec	bass-recorder
+b s	boy-soprano
+b sack	bass-sackbut
+b sar	bass-sarrusophone
+b sax	bass-saxophone
+b sh	bass-shawm
+b she	bass-sheng
+b st dr	bass-steel-drums
+b tbn	bass-trombone
+b tpt	bass-trumpet
+b tpt c	c-bass-trumpet
+ba cl	basset-clarinet
+ba hn	basset-horn
+ba tb eb	bass-eb-tuba
+ba tb f	bass-f-tuba
+bagp	bagpipe
+bagpipe	bagpipe
+bal	balalaika
+balalaika	balalaika
+balalaika alto	balalaika-alto
+balalaika bass	balalaika-bass
+balalaika contrabass	balalaika-contrabass
+balalaika piccolo	balalaika-piccolo
+balalaika prima	balalaika-prima
+balalaika secunda	balalaika-secunda
+bam wn ch	bamboo-wind-chimes
+bamboo wind chimes	bamboo-wind-chimes
+ban	bandoneon
+bandoneon	bandoneon
+banjo	banjo
+bar	baritone
+bar bu	baritone-bugle
+bar guit	baritone-guitar
+bar hn	baritone-horn
+bar ob	baritone-oboe
+bar sar	baritone-sarrusophone
+bar sax	baritone-saxophone
+bar uk	baritone-ukulele
+bari horn	baritone-horn
+bari sax	baritone-saxophone
+baritone	baritone
+baritone bugle	baritone-bugle
+baritone c clef	baritone-c-clef
+baritone guitar	baritone-guitar
+baritone horn	baritone-horn
+baritone horn treble	baritone-horn-treble
+baritone horn treble clef	baritone-horn-treble
+baritone oboe	baritone-oboe
+baritone sarrusophone	baritone-sarrusophone
+baritone sax	baritone-saxophone
+baritone saxophone	baritone-saxophone
+baritone ukulele	baritone-ukulele
+baroque lute 13 course	baroque-lute-13-course
+baroque oboe	baroque-oboe
+baroque trumpet	baroque-trumpet
+baroque trumpet in bb	bb-baroque-trumpet
+baroque trumpet in c	c-baroque-trumpet
+baroque trumpet in d	d-baroque-trumpet
+baroque trumpet in eb	eb-baroque-trumpet
+baroque trumpet in f	f-baroque-trumpet
+bary	baryton
+baryton	baryton
+bass	acoustic-bass
+bass balalaika	balalaika-bass
+bass chalumeau	bass-chalumeau
+bass clarinet	bass-clarinet
+bass cornamuse	bass-cornamuse
+bass crumhorn	bass-crumhorn
+bass drum	bass-drum
+bass drums	marching-bass-drums
+bass eb tuba	bass-eb-tuba
+bass f tuba	bass-f-tuba
+bass flute	bass-flute
+bass gemshorn	bass-gemshorn
+bass guitar	bass-guitar
+bass harmonica	bass-harmonica
+bass harmonica hohner	bass-harmonica-hohner
+bass harmonica huang	bass-harmonica-huang
+bass hohner harmonica	bass-harmonica-hohner
+bass huang harmonica	bass-harmonica-huang
+bass kelhorn	bass-kelhorn
+bass marimba	bass-marimba
+bass recorder	bass-recorder
+bass sackbut	bass-sackbut
+bass sarrusophone	bass-sarrusophone
+bass saxophone	bass-saxophone
+bass shawm	bass-shawm
+bass sheng	bass-sheng
+bass steel drums	bass-steel-drums
+bass synthesizer	bass-synthesizer
+bass tbn	bass-trombone
+bass trombone	bass-trombone
+bass trumpet	bass-trumpet
+bass trumpet in c	c-bass-trumpet
+bass tuba in eb	bass-eb-tuba
+bass tuba in f	bass-f-tuba
+basses	bb-tuba
+basset clarinet	basset-clarinet
+basset horn	basset-horn
+bassoon	bassoon
+bb a oc	bb-alto-ocarina
+bb alto ocarina	bb-alto-ocarina
+bb b cl	bb-bass-clarinet-bass-clef
+bb b oph	bb-bass-ophicleide
+bb b tpt	bb-bass-trumpet
+bb ba hn	low-bb-horn
+bb baroque trumpet	bb-baroque-trumpet
+bb bass	bb-tuba
+bb bass clarinet bass clef	bb-bass-clarinet-bass-clef
+bb bass ophicleide	bb-bass-ophicleide
+bb bass trumpet	bb-bass-trumpet
+bb cl	bb-clarinet
+bb clarinet	bb-clarinet
+bb cnt	bb-cornet
+bb cornet	bb-cornet
+bb du	bb-duduk
+bb duduk	bb-duduk
+bb fife	fife
+bb hn	high-bb-horn
+bb piccolo trumpet	bb-piccolo-trumpet
+bb s oc	bb-soprano-ocarina
+bb soprano ocarina	bb-soprano-ocarina
+bb sousaphone	bb-sousaphone
+bb sphn	bb-sousaphone
+bb tb	bb-tuba
+bb tin wh	bflat-tin-whistle
+bb tin whistle	bflat-tin-whistle
+bb tpt	bb-trumpet
+bb trumpet	bb-trumpet
+bb tuba	bb-tuba
+bb tuba treble	bb-tuba-treble
+bb tuba treble clef	bb-tuba-treble
+bb wag tb	bb-wagner-tuba
+bb wagner tuba	bb-wagner-tuba
+bcl	bass-clarinet
+be	bells
+be pla	bell-plate
+bell plate	bell-plate
+bells	bells
+berda	berda
+bflat tin whistle	bflat-tin-whistle
+bj	banjo
+bon	bongos
+bone	trombone
+bones	trombone
+bongos	bongos
+bou	bouzouki-3-course
+bouzouki	bouzouki-3-course
+bouzouki 3 course	bouzouki-3-course
+bouzouki 4 course	bouzouki-4-course
+bowed synth	bowed-synth
+bowed synthesizer	bowed-synth
+bowl gongs	bowl-gongs
+boy soprano	boy-soprano
+bq ob	baroque-oboe
+bq tpt	baroque-trumpet
+bq tpt bb	bb-baroque-trumpet
+bq tpt c	c-baroque-trumpet
+bq tpt d	d-baroque-trumpet
+bq tpt eb	eb-baroque-trumpet
+bq tpt f	f-baroque-trumpet
+br	brac
+brac	brac
+brass	brass
+brass synthesizer	brass-synthesizer
+bratsche	viola
+brač	brac
+brightness synth	brightness-synth
+brightness synthesizer	brightness-synth
+bs	baritone-saxophone
+bs harm	bass-harmonica
+bsn	bassoon
+btb	bass-trombone
+bu	bugle
+bugarija	bugarija
+bugle	bugle
+bw gon	bowl-gongs
+c a cl	contra-alto-clarinet
+c a fl	contra-alto-flute
+c a oc	c-alto-ocarina
+c alto ocarina	c-alto-ocarina
+c b oc	c-bass-ocarina
+c b oph	c-bass-ophicleide
+c baroque trumpet	c-baroque-trumpet
+c bass ocarina	c-bass-ocarina
+c bass ophicleide	c-bass-ophicleide
+c bass trumpet	c-bass-trumpet
+c cl	c-clarinet
+c clarinet	c-clarinet
+c cnt	c-cornet
+c cornet	c-cornet
+c di	c-dizi
+c dizi	c-dizi
+c du	c-duduk
+c duduk	c-duduk
+c guit	contra-guitar
+c hn	low-c-horn
+c qn	c-quena
+c quena	c-quena
+c s oc	c-soprano-ocarina
+c soprano ocarina	c-soprano-ocarina
+c tb	c-tuba
+c toms	tom-toms
+c tpt	c-trumpet
+c trumpet	c-trumpet
+c tuba	c-tuba
+cabasa	cabasa
+cabs	cabasa
+canto	voice
+castanets	castanets
+cava	cavaquinho
+cavaquinho	cavaquinho
+cb	contrabass
+cb bal	balalaika-contrabass
+cb bu	contrabass-bugle
+cb cl	contrabass-clarinet
+cb fl	contrabass-flute
+cb mrm	contrabass-marimba
+cb rec	contrabass-recorder
+cb sar	contrabass-sarrusophone
+cb sax	contrabass-saxophone
+cb tbn	contrabass-trombone
+cbs	contrabasses
+cbsn	contrabassoon
+cch	clavichord
+ce st dr	cello-steel-drums
+cel	celesta
+celesta	celesta
+cello	violoncello
+cello steel drums	cello-steel-drums
+celo	celo
+ch cym	chinese-cymbal
+ch toms	chinese-tom-toms
+cha	chalumeau
+chains	chains
+chalumeau	chalumeau
+chant	voice
+chimes	tubular-bells
+chinese cymbal	chinese-cymbal
+chinese tom toms	chinese-tom-toms
+chn	chains
+choir synth	choir-synth
+choir synthesizer	choir-synth
+cim	cimbasso
+cimbasso	cimbasso
+cl	clarinet
+clar	clarinet
+clarinet	clarinet
+classical guitar	guitar-nylon
+clav	clavinet
+claves	claves
+clavichord	clavichord
+clavier	piano
+clavinet	clavinet
+clt	clarinet
+clv	claves
+cm	cornamuse
+cme	tubular-bells
+cnch	conch
+cnt	bb-cornet
+co	cornett
+con	congas
+con bd	bass-drum
+con sn	snare-drum
+conc	concertina
+concert bass drum	bass-drum
+concert snare drum	snare-drum
+concert toms	tom-toms
+concertina	concertina
+conch	conch
+congas	congas
+contr	contralto
+contra alto clarinet	contra-alto-clarinet
+contra alto flute	contra-alto-flute
+contra guitar	contra-guitar
+contrabass	contrabass
+contrabass balalaika	balalaika-contrabass
+contrabass bugle	contrabass-bugle
+contrabass clarinet	contrabass-clarinet
+contrabass flute	contrabass-flute
+contrabass marimba	contrabass-marimba
+contrabass recorder	contrabass-recorder
+contrabass sarrusophone	contrabass-sarrusophone
+contrabass saxophone	contrabass-saxophone
+contrabass trombone	contrabass-trombone
+contrabasses	contrabasses
+contrabassoon	contrabassoon
+contralto	contralto
+cor	bb-cornet
+cornamuse	cornamuse
+cornet	bb-cornet
+cornets	bb-cornet
+cornett	cornett
+cornettino	cornettino
+corni	horn
+corno	horn
+countertenor	countertenor
+cowbell	cowbell
+cr	cromorne
+cr cym	crash-cymbal
+crash cymbal	crash-cymbal
+crh	crumhorn
+cromorne	cromorne
+crot	crotales
+crotales	crotales
+crumhorn	crumhorn
+crystal synth	crystal-synth
+crystal synthesizer	crystal-synth
+cst	castanets
+ct	countertenor
+cu	cuica
+cuica	cuica
+cwb	cowbell
+cym	cymbal
+cymbal	cymbal
+cymbals	marching-cymbals
+d baroque trumpet	d-baroque-trumpet
+d cb fl	double-contrabass-flute
+d cl	d-clarinet
+d clarinet	d-clarinet
+d dizi	d-dizi
+d duduk	d-duduk
+d horn	d-horn
+d quena	d-quena
+d set	drumset
+d tin wh	d-tin-whistle
+d tin whistle	d-tin-whistle
+d tpt	d-trumpet
+d trumpet	d-trumpet
+d violone	d-violone
+d vne	d-violone
+da	danso
+danso	danso
+db	double-bass
+db picc	db-piccolo
+db piccolo	db-piccolo
+di	d-dizi
+didgeridoo	didgeridoo
+dizi	d-dizi
+dlc	dulcimer
+doo	didgeridoo
+double bass	double-bass
+double contrabass flute	double-contrabass-flute
+dr	drumset
+drum kit	drumset
+drum set	drumset
+drums	drumset
+drumset	drumset
+du	duduk
+duduk	duduk
+dulcian	dulcian
+dulcimer	dulcimer
+e bass	electric-bass
+e di	e-dizi
+e dizi	e-dizi
+e du	e-duduk
+e duduk	e-duduk
+e guitar	electric-guitar
+e hn	english-horn
+e horn	e-horn
+e tpt	e-trumpet
+e trumpet	e-trumpet
+eb a hn	eb-alto-horn
+eb a oph	eb-alto-ophicleide
+eb alto horn	eb-alto-horn
+eb alto ophicleide	eb-alto-ophicleide
+eb b tpt	eb-bass-trumpet
+eb baroque trumpet	eb-baroque-trumpet
+eb bass	eb-tuba
+eb bass trumpet	eb-bass-trumpet
+eb cb oph	eb-contrabass-ophicleide
+eb cl	eb-clarinet
+eb clarinet	eb-clarinet
+eb cnt	eb-cornet
+eb contrabass ophicleide	eb-contrabass-ophicleide
+eb cornet	eb-cornet
+eb hn	eb-horn
+eb horn	eb-alto-horn
+eb tb	eb-tuba
+eb tenor horn	eb-alto-horn
+eb tpt	eb-trumpet
+eb trumpet	eb-trumpet
+eb tuba	eb-tuba
+eb tuba treble	eb-tuba-treble
+eb tuba treble clef	eb-tuba-treble
+echoes synth	echoes-synth
+echoes synthesizer	echoes-synth
+effect synth	effect-synth
+effect synthesizer	effect-synth
+eh	erhu
+el b	electric-bass
+el bass	electric-bass
+el guit	electric-guitar
+el guitar	electric-guitar
+el pno	electric-piano
+electric bass	electric-bass
+electric guitar	electric-guitar
+electric guitar treble clef	electric-guitar-treble-clef
+electric piano	electric-piano
+eng fla	english-flageolet
+english flageolet	english-flageolet
+english horn	english-horn
+erhu	erhu
+euph	euphonium
+euph bu	euphonium-bugle
+euphonium	euphonium
+euphonium bugle	euphonium-bugle
+euphonium treble	euphonium-treble
+euphonium treble clef	euphonium-treble
+f a hn	f-alto-horn
+f a oc	f-alto-ocarina
+f a oph	f-alto-ophicleide
+f alto horn	f-alto-horn
+f alto ocarina	f-alto-ocarina
+f alto ophicleide	f-alto-ophicleide
+f baroque trumpet	f-baroque-trumpet
+f di	f-dizi
+f dizi	f-dizi
+f du	f-duduk
+f duduk	f-duduk
+f hn	horn
+f horn	horn
+f qn	f-quena
+f quena	f-quena
+f s oc	f-soprano-ocarina
+f soprano ocarina	f-soprano-ocarina
+f tb	f-tuba
+f tpt	f-trumpet
+f trumpet	f-trumpet
+f tuba	f-tuba
+f wag tb	f-wagner-tuba
+f wagner tuba	f-wagner-tuba
+fagott	bassoon
+fagotti	bassoon
+fagotto	bassoon
+fg	bassoon
+fi cym	finger-cymbals
+fi sna	finger-snap
+field dr	military-drum
+field drum	military-drum
+fife	fife
+finger cymbals	finger-cymbals
+finger snap	finger-snap
+fiscorn	fiscorn
+fl	flute
+fla	flageolet
+flageolet	flageolet
+flauti	flute
+flauto	flute
+flexatone	flexatone
+flgh	flugelhorn
+flghn	flugelhorn
+flote	flute
+flt	flexatone
+fluegelhorn	flugelhorn
+flug	flugelhorn
+flugel	flugelhorn
+flugel horn	flugelhorn
+flugelhorn	flugelhorn
+flute	flute
+flöte	flute
+flûte	flute
+fr dr	frame-drum
+fr fla	french-flageolet
+frame drum	frame-drum
+french flageolet	french-flageolet
+french horn	horn
+fretless electric bass	fretless-electric-bass
+frtl el b	fretless-electric-bass
+fsc	fiscorn
+g a oc	g-alto-ocarina
+g alto ocarina	g-alto-ocarina
+g b sh	great-bass-shawm
+g cl	g-clarinet
+g clarinet	g-clarinet
+g di	g-dizi
+g dizi	g-dizi
+g du	g-duduk
+g duduk	g-duduk
+g hn	g-horn
+g horn	g-horn
+g qn	g-quena
+g quena	g-quena
+g s oc	g-soprano-ocarina
+g soprano ocarina	g-soprano-ocarina
+garklein recorder	garklein-recorder
+gb crh	greatbass-crumhorn
+gb kh	greatbass-kelhorn
+gb rec	greatbass-recorder
+geige	violin
+gemshorn	gemshorn
+gesang	voice
+gh	gemshorn
+gk rec	garklein-recorder
+gl wn ch	glass-wind-chimes
+gla har	glass-harmonica
+glass harmonica	glass-harmonica
+glass wind chimes	glass-wind-chimes
+glock	glockenspiel
+glockenspiel	glockenspiel
+goblins synth	goblins-synth
+goblins synthesizer	goblins-synth
+grand piano	grand-piano
+great bass shawm	great-bass-shawm
+greatbass crumhorn	greatbass-crumhorn
+greatbass kelhorn	greatbass-kelhorn
+greatbass recorder	greatbass-recorder
+gro	guiro
+gt	guitar-steel
+gtr	guitar-steel
+gtr st dr	guitar-steel-drums
+guiro	guiro
+guit	guitar-steel
+guitar	guitar-steel
+guitar nylon	guitar-nylon
+guitar nylon treble clef	guitar-nylon-treble-clef
+guitar steel	guitar-steel
+guitar steel drums	guitar-steel-drums
+guitar steel treble clef	guitar-steel-treble-clef
+guitar treble clef	guitar-nylon-treble-clef
+güiro	guiro
+h c hn	high-c-horn
+ha be	hand-bells
+halo synth	halo-synth
+halo synthesizer	halo-synth
+hammond organ	hammond-organ
+hand bells	hand-bells
+hand clap	hand-clap
+harfe	harp
+harm	harmonica
+harmonica	harmonica
+harmonica c12c	harmonica-c12c
+harmonica c12g	harmonica-c12g
+harmonica c12tenor c	harmonica-c12tenor-c
+harmonica c14c	harmonica-c14c
+harmonica c16c	harmonica-c16c
+harmonica chordet	harmonica-chordet
+harmonica d10low d	harmonica-d10low-d
+harmonica d12 g	harmonica-d12-g
+harmonica d12a	harmonica-d12a
+harmonica d12c	harmonica-d12c
+harmonica d12d	harmonica-d12d
+harmonica d12f	harmonica-d12f
+harmonica d12high g	harmonica-d12high-g
+harmonium	harmonium
+harp	harp
+harpsichord	harpsichord
+hautbois	oboe
+hb fl	hyperbass-flute
+hch	harpsichord
+hd clp	hand-clap
+heckelphone	heckelphone
+heckelphone clarinet	heckelphone-clarinet
+helicon	helicon
+hi hat	hi-hat
+high bb horn	high-bb-horn
+high c horn	high-c-horn
+hm org	hammond-organ
+hn	horn
+hnk pno	honky-tonk-piano
+hns	horn
+hoboe	oboe
+honky tonk piano	honky-tonk-piano
+hor	horagai
+horagai	horagai
+horn	horn
+horn in a	a-horn
+horn in ab	ab-horn
+horn in bb	high-bb-horn
+horn in bb basso	low-bb-horn
+horn in c	low-c-horn
+horn in d	d-horn
+horn in eb	eb-horn
+horn in f	horn
+horn in g	g-horn
+horns	horn
+hph	heckelphone
+hph cl	heckelphone-clarinet
+hrp	harp
+hyperbass flute	hyperbass-flute
+ir fl	irish-flute
+ir pi	iron-pipes
+irish flute	irish-flute
+irish tenor banjo	irish-tenor-banjo
+iron pipes	iron-pipes
+itb	irish-tenor-banjo
+kal	kalimba
+kalimba	kalimba
+kaz	kazoo
+kazoo	kazoo
+keyboard	piano
+keys	piano
+kit	drumset
+klavier	piano
+klhn	kuhlohorn
+ko	koto
+kontrabass	contrabass
+koto	koto
+kuhlohorn	kuhlohorn
+low bb horn	low-bb-horn
+low c horn	low-c-horn
+lph	lupophone
+lt	lute
+lupophone	lupophone
+lute	lute
+lute 10 course	ren.-tenor-lute-10-course
+lute 13 course	baroque-lute-13-course
+lute 5 course	ren.-tenor-lute-5-course
+lute 6 course	ren.-tenor-lute-6-course
+lute 7 course	ren.-tenor-lute-7-course
+lute 8 course	ren.-tenor-lute-8-course
+lute 9 course	ren.-tenor-lute-9-course
+m	men
+m s sax	mezzo-soprano-saxophone
+mal syn	mallet-synthesizer
+mallet synthesizer	mallet-synthesizer
+mandocello	mandocello
+mandola	mandola
+mandolin	mandolin
+maracas	maracas
+marching bass drums	marching-bass-drums
+marching cymbals	marching-cymbals
+marching snare	marching-snare
+marching tenor drums	marching-tenor-drums
+marimba	marimba
+marimba grand staff	marimba
+marimba single	marimba-single
+marimba single staff	marimba-single
+mda	mandola
+mdn	mandolin
+mel	melodica
+mel sax	melody-saxophone
+mello	mellophone
+mello bu	mellophon-bugle
+mellophon bugle	mellophon-bugle
+mellophone	mellophone
+mellophone bugle	mellophon-bugle
+melodica	melodica
+melody saxophone	melody-saxophone
+men	men
+met	metallophone
+met cst	metal-castanets
+met wn ch	metal-wind-chimes
+metal castanets	metal-castanets
+metal wind chimes	metal-wind-chimes
+metallic synth	metallic-synth
+metallic synthesizer	metallic-synth
+metallophone	metallophone
+mezzo soprano	mezzo-soprano
+mezzo soprano c clef	mezzo-soprano-c-clef
+mezzo soprano saxophone	mezzo-soprano-saxophone
+military drum	military-drum
+mncl	mandocello
+mrcs	maracas
+mrm	marimba
+mu gla	musical-glasses
+mu sw	musical-saw
+musical glasses	musical-glasses
+musical saw	musical-saw
+mzs	mezzo-soprano
+new age synth	new-age-synth
+new age synthesizer	new-age-synth
+nyckelharpa	nyckelharpa
+nyh	nyckelharpa
+o	oud
+o a glk	orff-alto-glockenspiel
+o a met	orff-alto-metallophone
+o a xyl	orff-alto-xylophone
+o b met	orff-bass-metallophone
+o b xyl	orff-bass-xylophone
+o m	ondes-martenot
+o s glk	orff-soprano-glockenspiel
+o s met	orff-soprano-metallophone
+o s xyl	orff-soprano-xylophone
+ob	oboe
+ob d a	oboe-d'amore
+ob d ca	oboe-da-caccia
+oboe	oboe
+oboe d amore	oboe-d'amore
+oboe da caccia	oboe-da-caccia
+oboi	oboe
+oc	ocarina
+ocarina	ocarina
+oct	octavin
+octave mandolin	octave-mandolin
+octavin	octavin
+om	octave-mandolin
+ondes martenot	ondes-martenot
+oph	ophicleide
+ophicleide	ophicleide
+orff alto glockenspiel	orff-alto-glockenspiel
+orff alto metallophone	orff-alto-metallophone
+orff alto xylophone	orff-alto-xylophone
+orff bass metallophone	orff-bass-metallophone
+orff bass xylophone	orff-bass-xylophone
+orff soprano glockenspiel	orff-soprano-glockenspiel
+orff soprano metallophone	orff-soprano-metallophone
+orff soprano xylophone	orff-soprano-xylophone
+org	organ
+organ	organ
+oud	oud
+p cl	piccolo-clarinet
+p hph	piccolo-heckelphone
+p ob	piccolo-oboe
+p tpt	piccolo-trumpet
+p tpt a	a-piccolo-trumpet
+p tpt bb	bb-piccolo-trumpet
+pad synth	pad-synth
+pad synthesizer	pad-synth
+pan flute	pan-flute
+pardessus de viole	pardessus-de-viole
+pauken	timpani
+pds v	pardessus-de-viole
+ped st guit	pedal-steel-guitar
+pedal steel guitar	pedal-steel-guitar
+perc	drumset
+perc org	percussive-organ
+perc syn	percussion-synthesizer
+percussion	drumset
+percussion synthesizer	percussion-synthesizer
+percussive organ	percussive-organ
+pf	piano
+piano	piano
+pianoforte	piano
+pic bal	balalaika-piccolo
+picc	piccolo
+picc sn	piccolo-snare-drum
+piccolo	piccolo
+piccolo balalaika	balalaika-piccolo
+piccolo clarinet	piccolo-clarinet
+piccolo heckelphone	piccolo-heckelphone
+piccolo oboe	piccolo-oboe
+piccolo snare	piccolo-snare-drum
+piccolo snare drum	piccolo-snare-drum
+piccolo trumpet	piccolo-trumpet
+piccolo trumpet in a	a-piccolo-trumpet
+piccolo trumpet in bb	bb-piccolo-trumpet
+pipe organ	pipe-organ
+pkt tpt	pocket-trumpet
+pn fl	pan-flute
+pno	piano
+pocket trumpet	pocket-trumpet
+poly synth	poly-synth
+poly synthesizer	poly-synth
+posaune	trombone
+posthorn	posthorn
+pr	prim
+pr bal	balalaika-prima
+prim	prim
+prima balalaika	balalaika-prima
+psthn	posthorn
+qn	quena
+quena	quena
+qui	quijada
+quijada	quijada
+r cym	ride-cymbal
+ra	rackett
+rackett	rackett
+rag dung	rag-dung
+rain synth	rain-synth
+rain synthesizer	rain-synth
+rat	ratchet
+ratchet	ratchet
+rauschpfeife	rauschpfeife
+rd cbs	reed-contrabass
+rd org	reed-organ
+rec	recorder
+recorder	recorder
+reed contrabass	reed-contrabass
+reed organ	reed-organ
+ren tenor lute 10 course	ren.-tenor-lute-10-course
+ren tenor lute 5 course	ren.-tenor-lute-5-course
+ren tenor lute 6 course	ren.-tenor-lute-6-course
+ren tenor lute 7 course	ren.-tenor-lute-7-course
+ren tenor lute 8 course	ren.-tenor-lute-8-course
+ren tenor lute 9 course	ren.-tenor-lute-9-course
+rep	bb-cornet
+rep cornet	bb-cornet
+repiano	bb-cornet
+repiano cornet	bb-cornet
+rg dng	rag-dung
+ride cymbal	ride-cymbal
+ripieno	bb-cornet
+rot org	rotary-organ
+rotary organ	rotary-organ
+roto	roto-toms
+roto toms	roto-toms
+rpf	rauschpfeife
+s	soprano
+s bu	soprano-bugle
+s cha	soprano-chalumeau
+s cl	soprano-clarinet
+s cm	soprano-cornamuse
+s co	soprano-cornett
+s crh	soprano-crumhorn
+s d	marching-snare
+s gh	soprano-gemshorn
+s guit	soprano-guitar
+s kh	soprano-kelhorn
+s rec	soprano-recorder
+s rpf	soprano-rauschpfeife
+s sar	soprano-sarrusophone
+s sax	soprano-saxophone
+s sh	soprano-shawm
+s she	soprano-sheng
+s st dr	soprano-steel-drums
+s tbn	soprano-trombone
+sa bl	sandpaper-blocks
+sandpaper blocks	sandpaper-blocks
+sar	sarrusophone
+sarrusophone	sarrusophone
+saw synth	saw-synth
+saw synthesizer	saw-synth
+sax	alto-saxophone
+saxes	alto-saxophone
+saxhorn	saxhorn
+saxophone	saxophone
+sc a fl	subcontra-alto-flute
+scb sax	subcontrabass-saxophone
+scb tb	subcontrabass-tuba
+sci fi synth	sci-fi-synth
+sci fi synthesizer	sci-fi-synth
+sec bal	balalaika-secunda
+secunda balalaika	balalaika-secunda
+serpent	serpent
+sh	shaker
+sh wn ch	shell-wind-chimes
+shaker	shaker
+shamisen	shamisen
+she	sheng
+shell wind chimes	shell-wind-chimes
+shenai	shenai
+sheng	sheng
+sho	shofar
+shofar	shofar
+si	sitar
+si cha	sopranino-chalumeau
+si rec	sopranino-recorder
+si rpf	sopranino-rauschpfeife
+si sar	sopranino-sarrusophone
+si sax	sopranino-saxophone
+si sh	sopranino-shawm
+sine synth	sine-synth
+sine synthesizer	sine-synth
+singstimme	voice
+sio sax	sopranissimo-saxophone
+sitar	sitar
+sl tpt	slide-trumpet
+sl wh	slide-whistle
+sla	slap
+slap	slap
+sle be	sleigh-bells
+sleigh bells	sleigh-bells
+slide trumpet	slide-trumpet
+slide whistle	slide-whistle
+slit drum	slit-drum
+slt dr	slit-drum
+snare drum	snare-drum
+sop cornet	eb-cornet
+sop fl	soprano-flute
+sop sax	soprano-saxophone
+sopranino chalumeau	sopranino-chalumeau
+sopranino rauschpfeife	sopranino-rauschpfeife
+sopranino recorder	sopranino-recorder
+sopranino sarrusophone	sopranino-sarrusophone
+sopranino saxophone	sopranino-saxophone
+sopranino shawm	sopranino-shawm
+sopranissimo saxophone	sopranissimo-saxophone
+soprano	soprano
+soprano bugle	soprano-bugle
+soprano c clef	soprano-c-clef
+soprano chalumeau	soprano-chalumeau
+soprano clarinet	soprano-clarinet
+soprano cornamuse	soprano-cornamuse
+soprano cornet	eb-cornet
+soprano cornett	soprano-cornett
+soprano crumhorn	soprano-crumhorn
+soprano flute	soprano-flute
+soprano gemshorn	soprano-gemshorn
+soprano guitar	soprano-guitar
+soprano kelhorn	soprano-kelhorn
+soprano rauschpfeife	soprano-rauschpfeife
+soprano recorder	soprano-recorder
+soprano sarrusophone	soprano-sarrusophone
+soprano sax	soprano-saxophone
+soprano saxophone	soprano-saxophone
+soprano shawm	soprano-shawm
+soprano sheng	soprano-sheng
+soprano steel drums	soprano-steel-drums
+soprano trombone	soprano-trombone
+soundtrack synth	soundtrack-synth
+soundtrack synthesizer	soundtrack-synth
+sousaphone	sousaphone
+sp cym	splash-cymbal
+sphn	sousaphone
+splash cymbal	splash-cymbal
+spt	serpent
+square synth	square-synth
+square synthesizer	square-synth
+st	strings
+st dr	steel-drums
+sta	stamp
+stamp	stamp
+steel drums	steel-drums
+stimme	voice
+sto	stones
+stones	stones
+string bass	acoustic-bass
+string synthesizer	string-synthesizer
+strings	strings
+sub contra alto flute	subcontra-alto-flute
+sub contrabass tuba	subcontrabass-tuba
+subcontra alto flute	subcontra-alto-flute
+subcontrabass saxophone	subcontrabass-saxophone
+subcontrabass tuba	subcontrabass-tuba
+sweep synth	sweep-synth
+sweep synthesizer	sweep-synth
+synth	pad-synth
+t	tenor
+t bj	tenor-banjo
+t cha	tenor-chalumeau
+t cm	tenor-cornamuse
+t co	tenor-cornett
+t crh	tenor-crumhorn
+t d	marching-tenor-drums
+t gh	tenor-gemshorn
+t kh	tenor-kelhorn
+t mda	tenor-mandola
+t rec	tenor-recorder
+t sack	tenor-sackbut
+t sar	tenor-sarrusophone
+t sax	tenor-saxophone
+t sh	tenor-shawm
+t she	tenor-sheng
+t st dr	tenor-steel-drums
+t tbn	tenor-trombone
+t tpt	tenor-trumpet
+t vl	tenor-viol
+tablas	tablas
+tam	tam-tam
+tam tam	tam-tam
+tamb	tambourine
+tambourine	tambourine
+tar	tarogato
+tarogato	tarogato
+tb	trombone
+tba	tuba
+tbn	trombone
+tbns	trombone
+tbs	tablas
+td gon	tuned-gongs
+temple blocks	temple-blocks
+ten uk	tenor-ukulele
+tenor	tenor
+tenor banjo	tenor-banjo
+tenor c clef	tenor-c-clef
+tenor chalumeau	tenor-chalumeau
+tenor cornamuse	tenor-cornamuse
+tenor cornett	tenor-cornett
+tenor crumhorn	tenor-crumhorn
+tenor drums	marching-tenor-drums
+tenor gemshorn	tenor-gemshorn
+tenor horn	eb-alto-horn
+tenor kelhorn	tenor-kelhorn
+tenor mandola	tenor-mandola
+tenor recorder	tenor-recorder
+tenor sackbut	tenor-sackbut
+tenor sarrusophone	tenor-sarrusophone
+tenor sax	tenor-saxophone
+tenor saxophone	tenor-saxophone
+tenor shawm	tenor-shawm
+tenor sheng	tenor-sheng
+tenor steel drums	tenor-steel-drums
+tenor trombone	tenor-trombone
+tenor trumpet	tenor-trumpet
+tenor ukulele	tenor-ukulele
+tenor viol	tenor-viol
+thb	theorbo-14-course
+theorbo	theorbo-14-course
+theorbo 14 course	theorbo-14-course
+theremin	theremin
+thmn	theremin
+thu	thundersheet
+thundersheet	thundersheet
+timb	timbales
+timbales	timbales
+timp	timpani
+timpani	timpani
+tin wh	tin-whistle
+tin whistle	tin-whistle
+tmp bl	temple-blocks
+tn klx hns	tuned-klaxon-horns
+tom toms	tom-toms
+toy piano	toy-piano
+toy pno	toy-piano
+tph	tubaphone
+tpt	trumpet
+tpts	trumpet
+tr	trumpet
+tr fl	treble-flute
+tr kal	treble-kalimba
+tr vl	treble-viol
+traverso	traverso
+trb	trombone
+trbs	trombone
+treble flute	treble-flute
+treble kalimba	treble-kalimba
+treble viol	treble-viol
+trgl	triangle
+triangle	triangle
+tromba	trumpet
+trombone	trombone
+trombone treble	trombone-treble
+trombone treble clef	trombone-treble
+trombones	trombone
+trompete	trumpet
+trompette	trumpet
+trp	trumpet
+trpt	trumpet
+trpts	trumpet
+trumpet	trumpet
+trumpets	trumpet
+trv	traverso
+ts	tenor-saxophone
+tsax	tenor-saxophone
+tu	tubo
+tuba	tuba
+tubaphone	tubaphone
+tubo	tubo
+tubular bells	tubular-bells
+tuned gongs	tuned-gongs
+tuned klaxon horns	tuned-klaxon-horns
+uk	ukulele
+ukulele	ukulele
+ukulele low g	ukulele-low-g
+upright bass	acoustic-bass
+upright piano	upright-piano
+v hn	vienna-horn
+va	viola
+vc	violoncello
+vcl	violoncello
+vcs	violoncellos
+vib	vibraphone
+vibes	vibraphone
+vibraphone	vibraphone
+vibraslap	vibraslap
+vibslp	vibraslap
+vienna horn	vienna-horn
+viola	viola
+viola da gamba	viola-da-gamba
+violas	violas
+viole	viola
+violin	violin
+violins	violins
+violoncello	violoncello
+violoncellos	violoncellos
+violone	violone
+vir	virginal
+virginal	virginal
+vla	viola
+vla d g	viola-da-gamba
+vlas	violas
+vln	violin
+vlns	violins
+vn	violin
+vne	violone
+vo	voice
+vocal	voice
+vocals	voice
+voice	voice
+vox	voice
+vuv	vuvuzela
+vuvuzela	vuvuzela
+w	women
+wag tb	wagner-tuba
+wagner tuba	wagner-tuba
+warm synth	warm-synth
+warm synthesizer	warm-synth
+wd bl	wood-blocks
+wd wn ch	wooden-wind-chimes
+wh	whip
+whip	whip
+wi	Winds
+winds	Winds
+women	women
+wood blocks	wood-blocks
+wooden wind chimes	wooden-wind-chimes
+xmrm	xylomarimba
+xyl	xylophone
+xylomarimba	xylomarimba
+xylophone	xylophone
+č	celo
+čelo	celo
