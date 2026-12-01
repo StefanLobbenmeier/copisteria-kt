@@ -54,14 +54,16 @@ class Copisteria(
         require(pageIndex >= 0) { "Page index must be nonnegative" }
         checkOpen()
         val image = loadImage(path.toAbsolutePath().normalize())
-        val reading = engine.value.run(image)
+        val recognized = engine.value.run(image)
+        val reading = recognized.reading
         val octaveClefs = if (correctOctaveClefs) OctaveClefCorrection(reading, image) else null
         val sources = linkedMapOf<String, Sym>()
         val partLayout = MusicXmlWriter.partLayout(reading)
         val musicXml = MusicXmlWriter.write(octaveClefs?.reading ?: reading, partLayout, octaveClefs) { symbol ->
             "p${pageIndex}-n${sources.size}".also { sources[it] = symbol }
         }
-        return PageTranscription(musicXml, reading, sources.toMap(), partLayout, octaveClefs?.decisions.orEmpty())
+        return PageTranscription(musicXml, reading, sources.toMap(), partLayout, octaveClefs?.decisions.orEmpty(),
+            recognized.detections, recognized.detectorImageSize)
     }
 
     @Synchronized
@@ -128,7 +130,7 @@ class Copisteria(
         Files.writeString(out.resolve("index.html"), html)
     }
 
-    private fun recognize(path: Path): Reading = engine.value.run(loadImage(path))
+    private fun recognize(path: Path): Reading = engine.value.run(loadImage(path)).reading
 
     private fun loadImage(path: Path) = ImageIO.read(path.toFile()) ?: throw IOException("Unsupported page image $path")
 

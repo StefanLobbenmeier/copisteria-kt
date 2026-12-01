@@ -23,6 +23,20 @@ data class PageTranscription(
     val noteSources: Map<String, Sym>,
     val partLayout: ScorePartLayout,
     val clefCorrections: List<ClefCorrection> = emptyList(),
+    val detections: List<Detection> = emptyList(),
+    val detectorImageSize: Int = 0,
+)
+
+/** Post-suppression detector output in raster coordinates, before layout merging. */
+@Serializable
+data class Detection(
+    val cls: String,
+    val conf: Double,
+    val xyxy: Box,
+    val bbox: Box,
+    val attrs: JsonObject? = null,
+    @SerialName("attr_p") val attrP: JsonObject? = null,
+    @SerialName("attr_dist") val attrDist: JsonObject? = null,
 )
 
 /** Maps logical part positions to the physical staves present in each printed system. */

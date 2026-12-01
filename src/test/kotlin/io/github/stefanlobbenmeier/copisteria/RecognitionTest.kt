@@ -49,6 +49,12 @@ class RecognitionTest {
                 assertEquals(noteIds.indices.map { "p3-n$it" }, noteIds)
                 assertEquals(noteIds, transcription.noteSources.keys.toList())
                 assertTrue(transcription.noteSources.values.all { it in transcription.reading.layout.syms })
+                assertTrue(transcription.detectorImageSize in 640..4096)
+                assertTrue(transcription.detections.any { it.cls.startsWith("note_") })
+                assertTrue(transcription.detections.all { it.xyxy.size == 4 && it.bbox.size == 4 })
+                assertTrue(transcription.reading.layout.syms.filter { it.det >= 0 }.all {
+                    it.det in transcription.detections.indices
+                })
                 assertEquals(musicXml, transcription.musicXml.replace(Regex(""" id="p3-n[0-9]+""""), ""))
             }
         } finally {

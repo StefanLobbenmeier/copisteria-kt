@@ -18,26 +18,30 @@ internal class RecognitionPipeline(
     private val families = classes.map(::family).distinct().sorted()
     private val familyIds = families.withIndex().associate { it.value to it.index }
 
-    fun recognize(gray: ByteArray, width: Int, height: Int): Reading {
+    data class Result(val reading: Reading, val detections: List<Detection>, val detectorImageSize: Int)
+    private data class Detected(val symbol: Sym, val evidence: Detection)
+
+    fun recognize(gray: ByteArray, width: Int, height: Int): Result {
         val first = detect(gray, width, height, 2048)
-        val boxSpace = first.filter { it.cls == "measure" && it.p >= .5 }
+        val boxSpace = first.map { it.symbol }.filter { it.cls == "measure" && it.p >= .5 }
             .map { (it.box[3] - it.box[1]) / 4 }.sorted().let { if (it.isEmpty()) 0.0 else it[it.size / 2] }
         val inkSpace = StaffFinder.spacing(gray, width, height)
         val space = if (inkSpace <= 0 || boxSpace > 0 && abs(inkSpace / boxSpace - 1) > .25) boxSpace else inkSpace
         val imageSize = if (space <= 0) 2048 else (round(max(width, height) * 10.6 / space / 32).toInt() * 32).coerceIn(640, 4096)
         val detections = if (imageSize == 2048) first else detect(gray, width, height, imageSize)
         val page = PageInk(width, height, gray)
-        val symbols = merge(detections)
+        val symbols = merge(detections.map { it.symbol })
         fun readPage(cuts: Map<Int, List<Double>>): Reading {
             val layout = layout(symbols, page, cuts)
             return Reading(layout, read(layout).toSortedMap(), emptyMap())
         }
         val firstReading = readPage(emptyMap())
         val cuts = BarRevision.cuts(firstReading, page)
-        return if (cuts.isEmpty()) firstReading else readPage(cuts)
+        val reading = if (cuts.isEmpty()) firstReading else readPage(cuts)
+        return Result(reading, detections.map { it.evidence }, imageSize)
     }
 
-    private fun detect(gray: ByteArray, width: Int, height: Int, imageSize: Int): List<Sym> {
+    private fun detect(gray: ByteArray, width: Int, height: Int, imageSize: Int): List<Detected> {
         val scale = imageSize.toDouble() / max(width, height)
         val w = max(32, round(width * scale).toInt())
         val h = max(32, round(height * scale).toInt())
@@ -112,8 +116,18 @@ internal class RecognitionPipeline(
                 attrP[name] = JsonPrimitive(round(p[best], 4))
                 if (vocab.size <= 12) attrDist[name] = JsonObject(p.indices.filter { p[it] >= .005 }.associate { vocab[it].jsonPrimitive.content to JsonPrimitive(round(p[it], 4)) })
             }
-            Sym(index, classes[candidate.cls], emptyMap(), round(candidate.score, 3), 1,
-                candidate.box.map { round(it, 1) }, JsonObject(attrs), JsonObject(attrP), JsonObject(attrDist), -1, -1, false, index, false)
+            val cls = classes[candidate.cls]
+            val confidence = round(candidate.score, 3)
+            val bounds = candidate.box.map { round(it, 1) }
+            val (left, top, right, bottom) = candidate.box
+            val attributes = JsonObject(attrs)
+            val scores = JsonObject(attrP)
+            val distributions = JsonObject(attrDist)
+            val symbol = Sym(index, cls, emptyMap(), confidence, 1, bounds, attributes, scores, distributions,
+                -1, -1, false, index, false)
+            val detection = Detection(cls, confidence, bounds, listOf(left, top, right - left, bottom - top),
+                attributes.takeIf { it.isNotEmpty() }, scores.takeIf { it.isNotEmpty() }, distributions.takeIf { it.isNotEmpty() })
+            Detected(symbol, detection)
         }
     }
 
