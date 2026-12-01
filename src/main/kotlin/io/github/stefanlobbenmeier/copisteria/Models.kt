@@ -49,6 +49,12 @@ data class ScorePartLayout(
     val systems: List<Map<Int, Int>>,
 )
 
+/** Layout and positioned text supplied to the page writer after recognition. */
+data class PageWritingOptions(
+    val partLayout: ScorePartLayout,
+    val texts: List<TextBox> = emptyList(),
+)
+
 enum class Detector(val upstreamName: String) {
     Copista28m("28m"),
     Copista2m("2m"),

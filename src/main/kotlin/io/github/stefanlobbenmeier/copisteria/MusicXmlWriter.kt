@@ -580,7 +580,11 @@ internal object MusicXmlWriter {
             val xml = part.sub("measure", null, "number" to ++number)
             val first = measure.staves.firstOrNull { it != null }
             if (first == null) {
-                if (index == 0) xml.sub("attributes").sub("divisions", div)
+                if (index == 0) {
+                    val attributes = xml.sub("attributes")
+                    attributes.sub("divisions", div)
+                    if (multi) attributes.sub("staves", staffCount)
+                }
                 continue
             }
             val state = first.state

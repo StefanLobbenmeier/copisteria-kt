@@ -1,5 +1,6 @@
 package io.github.stefanlobbenmeier.copisteria
 
+import java.awt.image.BufferedImage
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
@@ -66,15 +67,24 @@ class Copisteria(
     fun transcribeImage(
         path: Path, pageIndex: Int, correctOctaveClefs: Boolean, recoverNotation: Boolean, correctStaffLayout: Boolean,
         texts: List<TextBox>,
+    ): PageTranscription = transcribeImage(path, pageIndex, correctOctaveClefs, recoverNotation, correctStaffLayout) { _, layout, _ ->
+        PageWritingOptions(layout, texts)
+    }
+
+    /** Allows the caller to interpret the raster and recognized staves before writing. Treat the raster as read-only. */
+    @Synchronized
+    fun transcribeImage(
+        path: Path, pageIndex: Int, correctOctaveClefs: Boolean, recoverNotation: Boolean, correctStaffLayout: Boolean,
+        prepare: (Reading, ScorePartLayout, BufferedImage) -> PageWritingOptions,
     ): PageTranscription {
         require(pageIndex >= 0) { "Page index must be nonnegative" }
         checkOpen()
         val image = loadImage(path.toAbsolutePath().normalize())
         val recognized = engine.value.run(image, correctStaffLayout)
         val reading = recognized.reading
+        val (partLayout, texts) = prepare(reading, MusicXmlWriter.partLayout(reading), image)
         val octaveClefs = if (correctOctaveClefs) OctaveClefCorrection(reading, image) else null
         val sources = linkedMapOf<String, Sym>()
-        val partLayout = MusicXmlWriter.partLayout(reading)
         val pitchReading = octaveClefs?.reading ?: reading
         val notation = if (recoverNotation) NotationRecovery(pitchReading) else null
         val musicXml = MusicXmlWriter.write(notation?.reading ?: pitchReading, partLayout, octaveClefs, notation, texts) { symbol ->
