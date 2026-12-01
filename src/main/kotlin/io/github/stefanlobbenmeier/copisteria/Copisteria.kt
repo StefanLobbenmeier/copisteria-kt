@@ -60,6 +60,12 @@ class Copisteria(
     @Synchronized
     fun transcribeImage(
         path: Path, pageIndex: Int, correctOctaveClefs: Boolean, recoverNotation: Boolean, correctStaffLayout: Boolean,
+    ): PageTranscription = transcribeImage(path, pageIndex, correctOctaveClefs, recoverNotation, correctStaffLayout, emptyList())
+
+    @Synchronized
+    fun transcribeImage(
+        path: Path, pageIndex: Int, correctOctaveClefs: Boolean, recoverNotation: Boolean, correctStaffLayout: Boolean,
+        texts: List<TextBox>,
     ): PageTranscription {
         require(pageIndex >= 0) { "Page index must be nonnegative" }
         checkOpen()
@@ -71,7 +77,7 @@ class Copisteria(
         val partLayout = MusicXmlWriter.partLayout(reading)
         val pitchReading = octaveClefs?.reading ?: reading
         val notation = if (recoverNotation) NotationRecovery(pitchReading) else null
-        val musicXml = MusicXmlWriter.write(notation?.reading ?: pitchReading, partLayout, octaveClefs, notation) { symbol ->
+        val musicXml = MusicXmlWriter.write(notation?.reading ?: pitchReading, partLayout, octaveClefs, notation, texts) { symbol ->
             "p${pageIndex}-n${sources.size}".also { sources[it] = symbol }
         }
         return PageTranscription(musicXml, reading, sources.toMap(), partLayout, octaveClefs?.decisions.orEmpty(),

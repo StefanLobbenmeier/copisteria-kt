@@ -17,7 +17,8 @@ internal object MusicXmlWriter {
 
     fun write(
         reading: Reading, partLayout: ScorePartLayout = partLayout(reading),
-        octaveClefs: OctaveClefCorrection? = null, recovery: NotationRecovery? = null, noteId: ((Sym) -> String)? = null,
+        octaveClefs: OctaveClefCorrection? = null, recovery: NotationRecovery? = null,
+        texts: List<TextBox> = emptyList(), noteId: ((Sym) -> String)? = null,
     ): String {
         val layout = reading.layout
         val (template, plans, placement) = partLayout
@@ -52,7 +53,7 @@ internal object MusicXmlWriter {
         parts.forEachIndexed { index, measures ->
             emitPart(
                 score.sub("part", null, "id" to "P${index + 1}"),
-                measures, plans[index].size, lengths, div, reading.layout, noteId,
+                measures, plans[index].size, lengths, div, reading.layout, parts.size == 1, texts, noteId,
             )
         }
         return score.document()
@@ -563,15 +564,16 @@ internal object MusicXmlWriter {
 
     private fun emitPart(
         part: MusicXmlElement, measures: List<Measure>, staffCount: Int, lengths: List<Long?>, div: Long, layout: Layout,
-        noteId: ((Sym) -> String)?,
+        singlePart: Boolean, texts: List<TextBox>, noteId: ((Sym) -> String)?,
     ) {
+        var number = 0
         var previous: ScoreEvents.State? = null
         var previousClefs = List<String?>(staffCount) { null }
         var printed = false
         val multi = staffCount > 1
         fun units(ticks: Long) = round(ticks.toDouble() * div / ScoreEvents.QUARTER).toLong()
         for ((index, measure) in measures.withIndex()) {
-            val xml = part.sub("measure", null, "number" to index + 1)
+            val xml = part.sub("measure", null, "number" to ++number)
             val first = measure.staves.firstOrNull { it != null }
             if (first == null) {
                 if (index == 0) xml.sub("attributes").sub("divisions", div)
@@ -579,6 +581,7 @@ internal object MusicXmlWriter {
             }
             val state = first.state
             val clefs = measure.staves.mapIndexed { i, bar -> bar?.state?.clef ?: previousClefs[i] }
+            val restCount = if (singlePart && first.multiRest) multipleRestCount(first, layout, texts) else 1
             if (index == 0 || state.key != previous?.key || state.time != previous.time || clefs != previousClefs || first.multiRest) {
                 val attributes = xml.sub("attributes")
                 if (index == 0) attributes.sub("divisions", div)
@@ -593,6 +596,7 @@ internal object MusicXmlWriter {
                 clefs.forEachIndexed { i, clef ->
                     if (clef != null && clef != previousClefs[i]) emitClef(attributes, clef, if (multi) i + 1 else null)
                 }
+                if (restCount > 1) attributes.sub("measure-style").sub("multiple-rest", restCount)
             }
             previous = state
             previousClefs = measure.staves.mapIndexed { i, bar -> bar?.endClef ?: clefs[i] }
@@ -672,8 +676,31 @@ internal object MusicXmlWriter {
                 first.endings.firstOrNull()?.let { line.sub("ending", null, "number" to it, "type" to "stop") }
                 if (right == "barLine_repeat_end") line.sub("repeat", null, "direction" to "backward")
             }
+            repeat(restCount - 1) {
+                val rest = part.sub("measure", null, "number" to ++number).sub("note")
+                rest.sub("rest", null, "measure" to "yes")
+                rest.sub("duration", units(meter))
+                rest.sub("voice", 1)
+            }
         }
     }
+
+    private fun multipleRestCount(bar: ScoreEvents.Bar, layout: Layout, texts: List<TextBox>): Int {
+        val rest = bar.events.lastOrNull { it.kind == "mRest" && it.token.cls.v.substringBefore('_') == "multiRest" }
+            ?.symbol ?: return 1
+        val space = layout.staves[bar.staff].sp
+        return texts.firstNotNullOfOrNull { text ->
+            if (text.xyxy.size != 4) return@firstNotNullOfOrNull null
+            val (left, top, right, bottom) = text.xyxy
+            val label = text.text.trim()
+            val center = (top + bottom) / 2
+            if (label.matches(restNumber) && right > rest.box[0] && left < rest.box[2] &&
+                center > rest.box[1] - 6 * space && center < rest.cy) label.toInt().coerceAtLeast(1)
+            else null
+        } ?: 1
+    }
+
+    private val restNumber = Regex("[0-9]{1,3}")
 
     private fun emitClef(attributes: MusicXmlElement, name: String, staff: Int?) {
         val clef = ScoreEvents.clef(name)
