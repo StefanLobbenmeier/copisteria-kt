@@ -459,11 +459,16 @@ internal class RecognitionPipeline(
     }
     private fun sigmoid(v: Float) = 1 / (1 + exp(-v.toDouble()))
     private fun iou(a:List<Double>,b:List<Double>):Double{val w=min(a[2],b[2])-max(a[0],b[0]);val h=min(a[3],b[3])-max(a[1],b[1]);if(w<=0||h<=0)return 0.0;val x=w*h;return x/((a[2]-a[0])*(a[3]-a[1])+(b[2]-b[0])*(b[3]-b[1])-x)}
-    private fun round(value: Number, digits: Int): Double =
-        BigDecimal(value.toDouble()).setScale(digits, RoundingMode.HALF_UP).toDouble()
     private fun family(cls:String)=cls.substringBefore('_')
 
     companion object {
+        fun round(value: Number, digits: Int): Double {
+            val number = value.toDouble()
+            // Python rounds the binary input to the nearest decimal, with exact ties to even.
+            val rounded = BigDecimal(number).setScale(digits, RoundingMode.HALF_EVEN).toDouble()
+            return Math.copySign(rounded, number)
+        }
+
         private val PRIOR_HEADS = setOf("cls", "dots", "pos", "voice", "grace")
         private val DOTS_FOLD = mapOf("<na>" to 0, "1" to 1, "2" to 2, "3" to 3, "4" to 3)
         private val VOICE_FOLD = (1..8).associate { it.toString() to minOf(4, it) - 1 }
