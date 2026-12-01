@@ -18,10 +18,13 @@ internal class RecognitionPipeline(
     private val families = classes.map(::family).distinct().sorted()
     private val familyIds = families.withIndex().associate { it.value to it.index }
 
-    data class Result(val reading: Reading, val detections: List<Detection>, val detectorImageSize: Int)
+    data class Result(
+        val reading: Reading, val detections: List<Detection>, val detectorImageSize: Int,
+        val staffLayoutDecisions: List<StaffLayoutDecision>,
+    )
     private data class Detected(val symbol: Sym, val evidence: Detection)
 
-    fun recognize(gray: ByteArray, width: Int, height: Int): Result {
+    fun recognize(gray: ByteArray, width: Int, height: Int, correctStaffLayout: Boolean): Result {
         val first = detect(gray, width, height, 2048)
         val boxSpace = first.map { it.symbol }.filter { it.cls == "measure" && it.p >= .5 }
             .map { (it.box[3] - it.box[1]) / 4 }.sorted().let { if (it.isEmpty()) 0.0 else it[it.size / 2] }
@@ -31,14 +34,16 @@ internal class RecognitionPipeline(
         val detections = if (imageSize == 2048) first else detect(gray, width, height, imageSize)
         val page = PageInk(width, height, gray)
         val symbols = merge(detections.map { it.symbol })
+        val decisions = if (correctStaffLayout) mutableListOf<StaffLayoutDecision>() else null
         fun readPage(cuts: Map<Int, List<Double>>): Reading {
-            val layout = layout(symbols, page, cuts)
+            decisions?.clear()
+            val layout = layout(symbols, page, cuts, decisions)
             return Reading(layout, read(layout).toSortedMap(), emptyMap())
         }
         val firstReading = readPage(emptyMap())
         val cuts = BarRevision.cuts(firstReading, page)
         val reading = if (cuts.isEmpty()) firstReading else readPage(cuts)
-        return Result(reading, detections.map { it.evidence }, imageSize)
+        return Result(reading, detections.map { it.evidence }, imageSize, decisions.orEmpty())
     }
 
     private fun detect(gray: ByteArray, width: Int, height: Int, imageSize: Int): List<Detected> {
@@ -155,21 +160,26 @@ internal class RecognitionPipeline(
         }
     }
 
-    private fun layout(input: List<Sym>, page: PageInk, cuts: Map<Int, List<Double>>): Layout {
+    private fun layout(
+        input: List<Sym>, page: PageInk, cuts: Map<Int, List<Double>>, decisions: MutableList<StaffLayoutDecision>?,
+    ): Layout {
         val width = page.width
         val height = page.height
         val all = input.toMutableList()
         val inkStaves = InkStaves.find(page, all)
         val ink = inkStaves.isNotEmpty()
         val measureClass = classIds.getValue("measure")
-        val staves = inkStaves.ifEmpty {
-            val boxes = MeasureRows.find(all)
+        val initial = inkStaves.ifEmpty {
+            val detected = MeasureRows.find(all)
+            val boxes = decisions?.let { StaffLayoutRecovery.recover(all, detected, it) } ?: detected
             if (boxes.isEmpty()) boxes else BoxMeasures.snap(all, BoxMeasures.fill(all, boxes, assign(all, boxes), measureClass))
         }
+        val staves = decisions?.let { StaffLayoutRecovery.restoreStarts(all, initial, it) } ?: initial
         if (staves.isEmpty()) return Layout(all, emptyList(), emptyList(), 10.0, width.toDouble(), height.toDouble(), false)
         val weights = metadata["links"]?.jsonObject?.get("w")?.jsonArray?.map { it.jsonPrimitive.double }
         val fixedStaves = staves.toMutableList()
-        val systems = StaffLinks.groups(all, staves, weights, page).mapIndexed { index, members ->
+        val uncertain = decisions.orEmpty().filter { it.decision == "review" }.mapNotNull { it.staff }.toSet()
+        val systems = StaffLinks.groups(all, staves, weights, page, localStarts = decisions != null, uncertain = uncertain).mapIndexed { index, members ->
             if (ink || members.size > 1) {
                 val group = members.map(staves::get)
                 val segmented = if (ink) {

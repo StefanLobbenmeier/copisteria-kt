@@ -26,7 +26,7 @@ internal object MusicXmlWriter {
             plans.map { buildPart(reading, it, placement, opening, fit, octaveClefs) }
         val opening = pageMeter(reading) { meter -> mutableListOf<Double>().also { build(meter, it) } }
         val built = build(opening, null)
-        attachTies(built, reading)
+        attachTies(built, reading, legacy = recovery != null)
         attachNotation(built, reading, plans, placement, recovery)
         val lengths = columnLengths(built)
         val initialDivisions = divisions(built, lengths)
@@ -238,7 +238,7 @@ internal object MusicXmlWriter {
     private data class Tie(val from: ScoreEvents.Event, val to: ScoreEvents.Event?, val adjacent: Boolean)
     private data class TieEdge(val cost: Double, val pair: Int, val curve: Int)
 
-    private fun attachTies(parts: List<List<Measure>>, reading: Reading) {
+    private fun attachTies(parts: List<List<Measure>>, reading: Reading, legacy: Boolean) {
         val pairs = mutableListOf<Tie>()
         for (measures in parts) {
             val count = measures.maxOfOrNull { it.staves.size } ?: 0
@@ -248,7 +248,7 @@ internal object MusicXmlWriter {
                     var group = -1
                     val groups = voice.map { if (!it.chord) group++; group }
                     voice.forEachIndexed { index, event ->
-                        if (!event.tie) return@forEachIndexed
+                        if (event.kind != "note" || !event.tie) return@forEachIndexed
                         val next = (index + 1 until minOf(index + 12, voice.size)).firstOrNull {
                             val candidate = voice[it]
                             candidate.kind == "note" && candidate.step == event.step && candidate.octave == event.octave
@@ -257,6 +257,20 @@ internal object MusicXmlWriter {
                     }
                 }
             }
+        }
+        fun retain(pair: Tie, valid: Boolean) {
+            val to = pair.to
+            pair.from.tie = valid && to != null
+            if (pair.from.tie && to != null) {
+                to.tieStop = true
+                to.alter = pair.from.alter
+            }
+        }
+        if (legacy) {
+            // The pinned worker carries the accidental to the matching continuation.
+            // Its tie head does not require independent curve corroboration.
+            pairs.forEach { retain(it, true) }
+            return
         }
         val layout = reading.layout
         val curves = layout.syms.filter { it.staff >= 0 && ScoreEvents.real(reading, it.i) && reading.tok[it.i]?.cls?.v == "curve" }
@@ -291,11 +305,7 @@ internal object MusicXmlWriter {
             val slur = curves.any { it.i !in used && it.staff == from.staff && beside(it, from, staff.sp, 1.5) }
             val far = to != null && (layout.staves[to.symbol.staff].system != staff.system ||
                 to.symbol.box[0] - from.box[2] > 6 * staff.sp)
-            pair.from.tie = to != null && (index in kept || (!far || pair.adjacent) && !slur)
-            if (to != null && pair.from.tie) {
-                to.tieStop = true
-                to.alter = pair.from.alter
-            }
+            retain(pair, index in kept || (!far || pair.adjacent) && !slur)
         }
     }
 

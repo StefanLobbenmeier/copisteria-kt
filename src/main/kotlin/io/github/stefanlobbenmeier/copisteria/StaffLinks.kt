@@ -7,7 +7,10 @@ import kotlin.math.ln1p
 
 // Staff-pair model and uniform-system decoder, adapted from MusicOCR. See NOTICE.
 internal object StaffLinks {
-    fun groups(symbols: List<Sym>, staves: List<Staff>, weights: List<Double>?, page: PageInk): List<List<Int>> {
+    fun groups(
+        symbols: List<Sym>, staves: List<Staff>, weights: List<Double>?, page: PageInk,
+        localStarts: Boolean = false, uncertain: Set<Int> = emptySet(),
+    ): List<List<Int>> {
         if (staves.size < 2) return staves.indices.map { listOf(it) }
         val medianGap = upperMedian(staves.zipWithNext { a, b -> (b.y0 - a.y1) / a.sp })
         val features = staves.zipWithNext { a, b -> features(symbols, a, b, medianGap, staves.size) }
@@ -22,8 +25,10 @@ internal object StaffLinks {
             val a = staves[i]
             val b = staves[i + 1]
             val space = (a.sp + b.sp) / 2
-            val from = maxOf(0, (pageLeft - 3 * space).toInt())
-            val to = (minOf(a.x0, b.x0) + space).toInt()
+            val start = if (localStarts && i !in uncertain && i + 1 !in uncertain && a.lineX0 != null && b.lineX0 != null)
+                minOf(a.lineX0, b.lineX0) else null
+            val from = maxOf(0, ((start ?: pageLeft) - 3 * space).toInt())
+            val to = ((start ?: minOf(a.x0, b.x0)) + space).toInt()
             val top = a.y1 + 1
             val bottom = b.y0 - 1
             val left = (from..to step 2).maxOfOrNull { page.run(it.toDouble(), top, bottom) } ?: 0.0
@@ -32,10 +37,11 @@ internal object StaffLinks {
                     it.cy in (a.y0 - space)..(a.y1 + space) && it.cx in maxOf(a.x0, b.x0)..minOf(a.x1, b.x1)
             }
             val bars = if (lines.isEmpty()) 0.0 else lines.count { page.run(it.cx, top, bottom) >= 0.85 }.toDouble() / lines.size
-            val lineEnd = (minOf(maxOf(a.x0, a.lineX0 ?: a.x0), maxOf(b.x0, b.lineX0 ?: b.x0)) + space).toInt()
+            val lineEnd = if (start != null) to else
+                (minOf(maxOf(a.x0, a.lineX0 ?: a.x0), maxOf(b.x0, b.lineX0 ?: b.x0)) + space).toInt()
             val opening = left < 0.85 && bars < 0.5 &&
                 ((to + 1..lineEnd step 2).any { page.run(it.toDouble(), top, bottom) >= 0.85 } ||
-                    page.paleLine((pageLeft - 3 * space).toInt(), lineEnd, top, bottom, space) >= 0.85)
+                    page.paleLine(((start ?: pageLeft) - 3 * space).toInt(), lineEnd, top, bottom, space) >= 0.85)
             val connected = when {
                 left >= 0.85 || bars >= 0.5 || opening -> true
                 left < 0.4 && bars < 0.1 -> false

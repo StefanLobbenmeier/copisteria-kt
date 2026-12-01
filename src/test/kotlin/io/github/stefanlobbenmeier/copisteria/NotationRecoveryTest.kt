@@ -51,6 +51,26 @@ class NotationRecoveryTest {
         assertTrue(uncertain.slurs.isEmpty())
     }
 
+    @Test
+    fun legacyTieCarriesTheAccidentalDespiteANearbyUnrelatedCurve() {
+        val first = symbol(1, "note_quarter", 23.0, 65.0)
+        val second = symbol(2, "note_quarter", 92.0, 65.0)
+        val curve = symbol(3, "curve", 33.0, 55.0, width = 24.0)
+        val plain = token("note_quarter").copy(voice = Head(1, 0.99), pos = Head(0, 0.99))
+        val source = reading(listOf(first, second, curve), mapOf(
+            1 to plain.copy(tie = 0.99, alter = Head(JsonPrimitive(-1), 0.99)),
+            2 to plain,
+            3 to token("curve"),
+        ))
+        val recovery = NotationRecovery(source)
+
+        assertFalse("<tie type=\"start\"" in MusicXmlWriter.write(source))
+        val music = MusicXmlWriter.write(recovery.reading, recovery = recovery)
+        assertTrue("<tie type=\"start\"" in music)
+        assertTrue("<tie type=\"stop\"" in music)
+        assertEquals(2, Regex("<alter>-1</alter>").findAll(music).count())
+    }
+
     private fun reading(symbols: List<Sym>, tokens: Map<Int, TokenReading>): Reading {
         val measure = symbol(0, "measure", 50.0, 65.0, width = 100.0)
         val staff = Staff(listOf(0), 10.0, 45.0, 85.0, 0.0, 100.0, 0, 0, null)

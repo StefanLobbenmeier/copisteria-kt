@@ -27,8 +27,8 @@ internal class RecognitionEngine(
         { name, inputs -> infer(directory, detector, name, inputs) },
     )
 
-    fun run(image: BufferedImage): RecognitionPipeline.Result =
-        pipeline.recognize(grayPixels(image, 0, 0, image.width, image.height), image.width, image.height)
+    fun run(image: BufferedImage, correctStaffLayout: Boolean = false): RecognitionPipeline.Result =
+        pipeline.recognize(grayPixels(image, 0, 0, image.width, image.height), image.width, image.height, correctStaffLayout)
 
     private fun infer(directory: Path, detector: Detector, name: String, inputs: Map<String, Tensor>): Map<String, Tensor> {
         val session = graphs.getOrPut(name) {

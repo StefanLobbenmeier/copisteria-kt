@@ -27,6 +27,7 @@ data class PageTranscription(
     val detectorImageSize: Int = 0,
     val parallelVoiceCorrections: List<ParallelVoiceCorrection> = emptyList(),
     val slurRecoveries: List<SlurRecovery> = emptyList(),
+    val staffLayoutDecisions: List<StaffLayoutDecision> = emptyList(),
 )
 
 /** Post-suppression detector output in raster coordinates, before layout merging. */

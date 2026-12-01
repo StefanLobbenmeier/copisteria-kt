@@ -54,11 +54,17 @@ class Copisteria(
         transcribeImage(path, pageIndex, correctOctaveClefs, recoverNotation = false)
 
     @Synchronized
-    fun transcribeImage(path: Path, pageIndex: Int, correctOctaveClefs: Boolean, recoverNotation: Boolean): PageTranscription {
+    fun transcribeImage(path: Path, pageIndex: Int, correctOctaveClefs: Boolean, recoverNotation: Boolean): PageTranscription =
+        transcribeImage(path, pageIndex, correctOctaveClefs, recoverNotation, correctStaffLayout = false)
+
+    @Synchronized
+    fun transcribeImage(
+        path: Path, pageIndex: Int, correctOctaveClefs: Boolean, recoverNotation: Boolean, correctStaffLayout: Boolean,
+    ): PageTranscription {
         require(pageIndex >= 0) { "Page index must be nonnegative" }
         checkOpen()
         val image = loadImage(path.toAbsolutePath().normalize())
-        val recognized = engine.value.run(image)
+        val recognized = engine.value.run(image, correctStaffLayout)
         val reading = recognized.reading
         val octaveClefs = if (correctOctaveClefs) OctaveClefCorrection(reading, image) else null
         val sources = linkedMapOf<String, Sym>()
@@ -69,7 +75,8 @@ class Copisteria(
             "p${pageIndex}-n${sources.size}".also { sources[it] = symbol }
         }
         return PageTranscription(musicXml, reading, sources.toMap(), partLayout, octaveClefs?.decisions.orEmpty(),
-            recognized.detections, recognized.detectorImageSize, notation?.parallel.orEmpty(), notation?.slurs.orEmpty())
+            recognized.detections, recognized.detectorImageSize, notation?.parallel.orEmpty(), notation?.slurs.orEmpty(),
+            recognized.staffLayoutDecisions)
     }
 
     @Synchronized
