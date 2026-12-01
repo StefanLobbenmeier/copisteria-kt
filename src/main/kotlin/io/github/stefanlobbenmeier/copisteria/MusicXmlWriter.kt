@@ -191,28 +191,25 @@ internal object MusicXmlWriter {
             if (score != null) fit?.add(score)
             var cursor = 0L
             val expanded = ordered.flatMap { root ->
-                if (root.grace == "none" && root.onsetConfidence >= 0.6) {
-                    root.onset?.let { cursor = it }
-                }
-                root.start = cursor
-                cursor += if (root.kind == "mRest") meter else root.duration
+                val onset = root.onset?.takeIf { root.grace == "none" && root.onsetConfidence >= 0.6 } ?: cursor
+                root.gapBefore = onset - cursor
+                // Decode gaps using the nominal value. placeVoice expands measure rests to the bar length later.
+                cursor = onset + root.duration
                 val chord = members[root.symbol.i].orEmpty()
                 for (event in chord) {
                     event.duration = root.duration
                     event.tuplet = root.tuplet
-                    event.start = root.start
                 }
                 listOf(root) + chord
             }
-            markTuplets(ordered, meter)
+            markTuplets(ordered)
             expanded
         }
 
-    private fun markTuplets(events: List<ScoreEvents.Event>, meter: Long) {
+    private fun markTuplets(events: List<ScoreEvents.Event>) {
         val run = mutableListOf<ScoreEvents.Event>()
         var nominal = 0L
         var target = 0L
-        var cursor = 0L
         fun close() {
             if (run.size > 1) run.last().tupletMark = "stop" else run.firstOrNull()?.tupletMark = null
             run.clear()
@@ -221,8 +218,7 @@ internal object MusicXmlWriter {
         for (event in events) {
             if (event.grace != "none") continue
             // Python inserts a gap event when onset decoding moves the cursor.
-            if (event.start != cursor) close()
-            cursor = event.start + if (event.kind == "mRest") meter else event.duration
+            if (event.gapBefore != 0L) close()
             val actual = event.tuplet.substringBefore('/').toIntOrNull()
             if (actual == null) {
                 close()
@@ -434,9 +430,7 @@ internal object MusicXmlWriter {
                 meters += meter
                 val short = index == 0 && first.meterPrinted || first.right in SHORT_RIGHT
                 for (bar in measure.staves.filterNotNull()) {
-                    val end = bar.events.filterNot { it.chord }.maxOfOrNull {
-                        it.start + if (it.kind == "mRest") meter else it.duration
-                    } ?: meter
+                    val end = bar.events.groupBy { it.voice }.values.maxOfOrNull { placeVoice(it, meter) } ?: meter
                     val length = if (short) end else maxOf(end, meter)
                     votes[length] = (votes[length] ?: 0) + 1
                 }
@@ -445,9 +439,25 @@ internal object MusicXmlWriter {
         }
     }
 
+    private fun placeVoice(voice: List<ScoreEvents.Event>, measureRestLength: Long): Long {
+        var cursor = 0L
+        var root = 0L
+        var end = 0L
+        for (event in voice) {
+            if (!event.chord) {
+                cursor += event.gapBefore
+                root = cursor
+                cursor += if (event.kind == "mRest") measureRestLength else event.duration
+                end = maxOf(end, cursor)
+            }
+            event.start = root
+        }
+        return end
+    }
+
     private fun chop(events: List<ScoreEvents.Event>, cut: Long): List<ScoreEvents.Event> =
         events.groupBy { it.voice }.values.flatMap { voice ->
-            if (voice.none { !it.chord && it.start + (if (it.kind == "mRest") cut else it.duration) > cut }) {
+            if (placeVoice(voice, cut) <= cut) {
                 return@flatMap voice
             }
             val kept = mutableListOf<ScoreEvents.Event>()
@@ -496,6 +506,13 @@ internal object MusicXmlWriter {
                 }
                 root = event
                 kept += event
+            }
+            var cursor = 0L
+            for (event in kept) {
+                if (!event.chord) {
+                    event.gapBefore = event.start - cursor
+                    cursor = event.start + if (event.kind == "mRest") cut else event.duration
+                }
             }
             val notes = kept.filter { it.kind == "note" }
             for (event in dropped) {
@@ -554,13 +571,9 @@ internal object MusicXmlWriter {
         lengths.filterNotNull().forEach(::include)
         for (bar in parts.flatten().flatMap { it.staves.filterNotNull() }) {
             include(ScoreEvents.meter(bar.state.time))
-            val cursors = mutableMapOf<Int, Long>()
             for (event in bar.events) {
                 include(event.duration)
-                if (!event.chord) {
-                    include(abs(event.start - (cursors[event.voice] ?: 0L)))
-                    cursors[event.voice] = event.start + if (event.kind == "mRest") ScoreEvents.meter(bar.state.time) else event.duration
-                }
+                if (!event.chord) include(abs(event.gapBefore))
             }
         }
         return div

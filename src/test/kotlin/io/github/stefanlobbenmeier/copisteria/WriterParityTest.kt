@@ -5,6 +5,7 @@ import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.nameWithoutExtension
 import kotlin.io.path.readText
 import kotlin.test.Test
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -35,6 +36,31 @@ class WriterParityTest {
         assertTrue("<divisions>" in firstMeasure)
         assertTrue("<staves>2</staves>" in firstMeasure)
         assertTrue("<staff>2</staff>" in latePart.substringAfter("</measure>"))
+    }
+
+    @Test
+    fun keepsRelativeOnsetGapsWhenClippingAMeasureRest() {
+        val empty = JsonObject(emptyMap())
+        val staves = listOf(
+            Staff(listOf(0), 10.0, 0.0, 40.0, 0.0, 100.0, 0, 0, null),
+            Staff(listOf(1), 10.0, 60.0, 100.0, 0.0, 100.0, 0, 1, null),
+        )
+        val classes = listOf("measure", "measure", "rest_half", "mRest_measure", "note_eighth")
+        val symbols = classes.mapIndexed { index, label ->
+            val staff = minOf(index, 1)
+            val box = if (index < 2) listOf(0.0, staves[staff].y0, 100.0, staves[staff].y1)
+            else listOf(20.0 * index, 78.0, 20.0 * index + 4, 82.0)
+            Sym(index, label, emptyMap(), 1.0, 1, box, empty, empty, empty, staff, 0, false, index, false)
+        }
+        val tokens = symbols.associate { it.i to TokenReading(Presence(1.0, 1.0, 0.0), Head(it.cls, 1.0)) }.toMutableMap()
+        tokens[4] = tokens.getValue(4).copy(onset = 2.0, onsetP = 1.0)
+        val layout = Layout(symbols, staves, listOf(System(listOf(0, 1), listOf(listOf(0), listOf(0)))),
+            10.0, 100.0, 100.0, true)
+
+        val written = MusicXmlWriter.write(Reading(layout, tokens, emptyMap()))
+        assertTrue("<type>half</type>" in written)
+        assertTrue("<note print-object=\"no\">" in written)
+        assertFalse("<type>eighth</type>" in written)
     }
 
     @Test

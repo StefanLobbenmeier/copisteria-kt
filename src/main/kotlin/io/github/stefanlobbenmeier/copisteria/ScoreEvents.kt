@@ -19,6 +19,7 @@ internal object ScoreEvents {
         val slurs: MutableList<Pair<String, Int>> = mutableListOf(),
         var onset: Long? = token.onset?.let { round(it * 48).toLong() * ScoreRhythm.GRID },
         var onsetConfidence: Double = token.onsetP ?: 0.0,
+        var gapBefore: Long = 0,
         var start: Long = 0,
         val before: MutableList<Direction> = mutableListOf(),
         val after: MutableList<Direction> = mutableListOf(),
