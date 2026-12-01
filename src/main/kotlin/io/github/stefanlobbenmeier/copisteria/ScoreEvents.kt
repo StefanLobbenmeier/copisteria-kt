@@ -34,17 +34,22 @@ internal object ScoreEvents {
         val directions: List<Direction>, val endings: List<String>, val multiRest: Boolean, val repeatBar: Boolean,
     )
 
-    fun bar(reading: Reading, staff: Int, bar: Int, previous: State, opening: String?, fixed: State? = null): Bar {
+    fun bar(
+        reading: Reading, staff: Int, bar: Int, previous: State, opening: String?, fixed: State? = null,
+        octaveClefs: OctaveClefCorrection? = null,
+    ): Bar {
         val layout = reading.layout
         val row = layout.staves[staff]
         val evidence = reading.tok[row.bars[bar]]
-        val state = fixed ?: State(evidence?.key?.v ?: previous.key, opening ?: evidence?.time?.v ?: previous.time,
+        val decoded = fixed ?: State(evidence?.key?.v ?: previous.key, opening ?: evidence?.time?.v ?: previous.time,
             evidence?.clef?.v ?: previous.clef)
         val symbols = layout.syms.filter {
             it.staff == staff && it.bar == bar && it.fam != "measure" && real(reading, it.i)
         }.sortedBy(Sym::cx)
         val firstNote = symbols.firstOrNull { family(reading.tok.getValue(it.i).cls.v) in setOf("note", "rest") }?.cx
             ?: Double.POSITIVE_INFINITY
+        val clefAtStart = octaveClefs?.resolve(staff, bar, symbols, firstNote, previous.clef, decoded.clef)
+        val state = if (clefAtStart == null || clefAtStart == decoded.clef) decoded else decoded.copy(clef = clefAtStart)
         val clefs = symbols.mapNotNull {
             val name = reading.tok.getValue(it.i).cls.v
             if (it.cx > firstNote && name.startsWith("clef_")) it.cx to name.substringAfter('_') else null

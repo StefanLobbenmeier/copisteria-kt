@@ -27,28 +27,8 @@ internal class RecognitionEngine(
         { name, inputs -> infer(directory, detector, name, inputs) },
     )
 
-    fun run(image: BufferedImage): Reading {
-        val width = image.width
-        val height = image.height
-        val pixels = ByteArray(width * height)
-        val raster = image.raster
-        val gray = image.type == BufferedImage.TYPE_BYTE_GRAY || image.type == BufferedImage.TYPE_USHORT_GRAY
-        val row = IntArray(width)
-        var at = 0
-        for (y in 0 until height) {
-            if (gray) raster.getSamples(0, y, width, 1, 0, row) else image.getRGB(0, y, width, 1, row, 0, width)
-            for (pixel in row) {
-                val luminance = if (gray) pixel.coerceAtMost(255) else {
-                    val red = (pixel shr 16) and 255
-                    val green = (pixel shr 8) and 255
-                    val blue = pixel and 255
-                    (19595 * red + 38470 * green + 7471 * blue + 32768) shr 16
-                }
-                pixels[at++] = luminance.toByte()
-            }
-        }
-        return pipeline.recognize(pixels, width, height)
-    }
+    fun run(image: BufferedImage): Reading =
+        pipeline.recognize(grayPixels(image, 0, 0, image.width, image.height), image.width, image.height)
 
     private fun infer(directory: Path, detector: Detector, name: String, inputs: Map<String, Tensor>): Map<String, Tensor> {
         val session = graphs.getOrPut(name) {
@@ -96,3 +76,24 @@ internal data class Tensor(val data: ByteBuffer, val shape: LongArray) {
 }
 
 internal fun direct(bytes: Int): ByteBuffer = ByteBuffer.allocateDirect(bytes).order(ByteOrder.nativeOrder())
+
+internal fun grayPixels(image: BufferedImage, left: Int, top: Int, width: Int, height: Int): ByteArray {
+    val pixels = ByteArray(width * height)
+    val raster = image.raster
+    val gray = image.type == BufferedImage.TYPE_BYTE_GRAY || image.type == BufferedImage.TYPE_USHORT_GRAY
+    val row = IntArray(width)
+    var at = 0
+    for (y in 0 until height) {
+        if (gray) raster.getSamples(left, top + y, width, 1, 0, row) else image.getRGB(left, top + y, width, 1, row, 0, width)
+        for (pixel in row) {
+            val luminance = if (gray) pixel.coerceAtMost(255) else {
+                val red = (pixel shr 16) and 255
+                val green = (pixel shr 8) and 255
+                val blue = pixel and 255
+                (19595 * red + 38470 * green + 7471 * blue + 32768) shr 16
+            }
+            pixels[at++] = luminance.toByte()
+        }
+    }
+    return pixels
+}

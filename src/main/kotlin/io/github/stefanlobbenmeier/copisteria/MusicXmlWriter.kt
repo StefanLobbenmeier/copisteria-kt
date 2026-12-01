@@ -15,12 +15,15 @@ internal object MusicXmlWriter {
         return ScorePartLayout(template, plans, ScoreAlignment.align(reading, template, plans))
     }
 
-    fun write(reading: Reading, partLayout: ScorePartLayout = partLayout(reading), noteId: ((Sym) -> String)? = null): String {
+    fun write(
+        reading: Reading, partLayout: ScorePartLayout = partLayout(reading),
+        octaveClefs: OctaveClefCorrection? = null, noteId: ((Sym) -> String)? = null,
+    ): String {
         val layout = reading.layout
         val (template, plans, placement) = partLayout
         val groups = groups(reading, template, plans)
         fun build(opening: String?, fit: MutableList<Double>?) =
-            plans.map { buildPart(reading, it, placement, opening, fit) }
+            plans.map { buildPart(reading, it, placement, opening, fit, octaveClefs) }
         val opening = pageMeter(reading) { meter -> mutableListOf<Double>().also { build(meter, it) } }
         val built = build(opening, null)
         attachTies(built, reading)
@@ -113,7 +116,7 @@ internal object MusicXmlWriter {
 
     private fun buildPart(
         reading: Reading, positions: List<Int>, placement: List<Map<Int, Int>>,
-        opening: String?, fit: MutableList<Double>?,
+        opening: String?, fit: MutableList<Double>?, octaveClefs: OctaveClefCorrection?,
     ): List<Measure> {
         val states = MutableList(positions.size) { ScoreEvents.State() }
         val first = BooleanArray(positions.size) { true }
@@ -127,7 +130,8 @@ internal object MusicXmlWriter {
                         val columns = system.columns[system.staves.indexOf(staff)]
                         val bars = columns.indices.filter { columns[it] == column }
                         if (bars.isEmpty()) return@mapIndexed null
-                        val head = ScoreEvents.bar(reading, staff, bars.first(), states[index], opening.takeIf { first[index] })
+                        val head = ScoreEvents.bar(reading, staff, bars.first(), states[index], opening.takeIf { first[index] },
+                            octaveClefs = octaveClefs)
                         val bar = bars.drop(1).fold(head) { result, next ->
                             val additional = ScoreEvents.bar(reading, staff, next, head.state, null, head.state)
                             result.copy(

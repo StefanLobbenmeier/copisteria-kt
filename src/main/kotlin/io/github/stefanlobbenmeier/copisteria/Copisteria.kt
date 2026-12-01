@@ -46,17 +46,22 @@ class Copisteria(
      * Transcribes an already rasterized page and associates written MusicXML note IDs with
      * source symbols. [pageIndex] is the zero-based position of this image in the score.
      */
+    fun transcribeImage(path: Path, pageIndex: Int): PageTranscription = transcribeImage(path, pageIndex, false)
+
+    /** Optionally resolves octave-clef disagreements from the raster before decoding pitch. */
     @Synchronized
-    fun transcribeImage(path: Path, pageIndex: Int): PageTranscription {
+    fun transcribeImage(path: Path, pageIndex: Int, correctOctaveClefs: Boolean): PageTranscription {
         require(pageIndex >= 0) { "Page index must be nonnegative" }
         checkOpen()
-        val reading = recognize(path.toAbsolutePath().normalize())
+        val image = loadImage(path.toAbsolutePath().normalize())
+        val reading = engine.value.run(image)
+        val octaveClefs = if (correctOctaveClefs) OctaveClefCorrection(reading, image) else null
         val sources = linkedMapOf<String, Sym>()
         val partLayout = MusicXmlWriter.partLayout(reading)
-        val musicXml = MusicXmlWriter.write(reading, partLayout) { symbol ->
+        val musicXml = MusicXmlWriter.write(octaveClefs?.reading ?: reading, partLayout, octaveClefs) { symbol ->
             "p${pageIndex}-n${sources.size}".also { sources[it] = symbol }
         }
-        return PageTranscription(musicXml, reading, sources.toMap(), partLayout)
+        return PageTranscription(musicXml, reading, sources.toMap(), partLayout, octaveClefs?.decisions.orEmpty())
     }
 
     @Synchronized
@@ -123,10 +128,9 @@ class Copisteria(
         Files.writeString(out.resolve("index.html"), html)
     }
 
-    private fun recognize(path: Path): Reading {
-        val image = ImageIO.read(path.toFile()) ?: throw IOException("Unsupported page image $path")
-        return engine.value.run(image)
-    }
+    private fun recognize(path: Path): Reading = engine.value.run(loadImage(path))
+
+    private fun loadImage(path: Path) = ImageIO.read(path.toFile()) ?: throw IOException("Unsupported page image $path")
 
     private fun writeViewer(page: Page, out: Path) {
         val content = java.io.ByteArrayOutputStream()

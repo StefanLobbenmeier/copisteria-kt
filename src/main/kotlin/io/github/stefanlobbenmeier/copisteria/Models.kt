@@ -22,6 +22,7 @@ data class PageTranscription(
     val reading: Reading,
     val noteSources: Map<String, Sym>,
     val partLayout: ScorePartLayout,
+    val clefCorrections: List<ClefCorrection> = emptyList(),
 )
 
 /** Maps logical part positions to the physical staves present in each printed system. */
