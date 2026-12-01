@@ -17,7 +17,7 @@ internal object MusicXmlWriter {
 
     fun write(
         reading: Reading, partLayout: ScorePartLayout = partLayout(reading),
-        octaveClefs: OctaveClefCorrection? = null, noteId: ((Sym) -> String)? = null,
+        octaveClefs: OctaveClefCorrection? = null, recovery: NotationRecovery? = null, noteId: ((Sym) -> String)? = null,
     ): String {
         val layout = reading.layout
         val (template, plans, placement) = partLayout
@@ -27,7 +27,7 @@ internal object MusicXmlWriter {
         val opening = pageMeter(reading) { meter -> mutableListOf<Double>().also { build(meter, it) } }
         val built = build(opening, null)
         attachTies(built, reading)
-        attachNotation(built, reading, plans, placement)
+        attachNotation(built, reading, plans, placement, recovery)
         val lengths = columnLengths(built)
         val initialDivisions = divisions(built, lengths)
         val parts = built.map { part -> part.mapIndexed { i, measure ->
@@ -301,11 +301,14 @@ internal object MusicXmlWriter {
 
     private fun attachNotation(
         parts: List<List<Measure>>, reading: Reading, plans: List<List<Int>>, placement: List<Map<Int, Int>>,
+        recovery: NotationRecovery?,
     ) {
         val layout = reading.layout
-        val notes = parts.flatten().flatMap { it.staves.filterNotNull() }.flatMap { it.events }
-            .filter { it.kind == "note" && !it.copied }.groupBy { it.symbol.staff }.mapValues { (_, events) -> events.sortedBy { it.symbol.cx } }
-        val real = layout.syms.filter { it.staff >= 0 && ScoreEvents.real(reading, it.i) }
+        val byStaff = parts.flatten().flatMap { it.staves.filterNotNull() }.flatMap { it.events }
+            .filter { it.kind == "note" && !it.copied }.groupBy { it.symbol.staff }
+        val curves = recovery?.admitCurves(byStaff).orEmpty()
+        val notes = byStaff.mapValues { (_, events) -> events.sortedBy { it.symbol.cx } }
+        val real = layout.syms.filter { it.staff >= 0 && (ScoreEvents.real(reading, it.i) || it.i in curves) }
         val slots = placement.flatMap { it.entries }.associate { it.value to it.key }
         val partAt = plans.flatMapIndexed { index, positions -> positions.map { it to index } }.toMap()
         fun part(staff: Int) = partAt[slots[staff]]

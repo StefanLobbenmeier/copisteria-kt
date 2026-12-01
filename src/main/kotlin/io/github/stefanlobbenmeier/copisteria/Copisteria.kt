@@ -50,7 +50,11 @@ class Copisteria(
 
     /** Optionally resolves octave-clef disagreements from the raster before decoding pitch. */
     @Synchronized
-    fun transcribeImage(path: Path, pageIndex: Int, correctOctaveClefs: Boolean): PageTranscription {
+    fun transcribeImage(path: Path, pageIndex: Int, correctOctaveClefs: Boolean): PageTranscription =
+        transcribeImage(path, pageIndex, correctOctaveClefs, recoverNotation = false)
+
+    @Synchronized
+    fun transcribeImage(path: Path, pageIndex: Int, correctOctaveClefs: Boolean, recoverNotation: Boolean): PageTranscription {
         require(pageIndex >= 0) { "Page index must be nonnegative" }
         checkOpen()
         val image = loadImage(path.toAbsolutePath().normalize())
@@ -59,11 +63,13 @@ class Copisteria(
         val octaveClefs = if (correctOctaveClefs) OctaveClefCorrection(reading, image) else null
         val sources = linkedMapOf<String, Sym>()
         val partLayout = MusicXmlWriter.partLayout(reading)
-        val musicXml = MusicXmlWriter.write(octaveClefs?.reading ?: reading, partLayout, octaveClefs) { symbol ->
+        val pitchReading = octaveClefs?.reading ?: reading
+        val notation = if (recoverNotation) NotationRecovery(pitchReading) else null
+        val musicXml = MusicXmlWriter.write(notation?.reading ?: pitchReading, partLayout, octaveClefs, notation) { symbol ->
             "p${pageIndex}-n${sources.size}".also { sources[it] = symbol }
         }
         return PageTranscription(musicXml, reading, sources.toMap(), partLayout, octaveClefs?.decisions.orEmpty(),
-            recognized.detections, recognized.detectorImageSize)
+            recognized.detections, recognized.detectorImageSize, notation?.parallel.orEmpty(), notation?.slurs.orEmpty())
     }
 
     @Synchronized
