@@ -71,6 +71,20 @@ class NotationRecoveryTest {
         assertEquals(2, Regex("<alter>-1</alter>").findAll(music).count())
     }
 
+    @Test
+    fun onsetGapEndsTheTupletBracket() {
+        val first = symbol(1, "note_eighth", 25.0, 65.0)
+        val second = symbol(2, "note_eighth", 70.0, 65.0)
+        val triplet = token("note_eighth").copy(tup = Head("3/2", 0.99), onset = 0.0, onsetP = 0.99)
+        val contiguous = reading(listOf(first, second), mapOf(1 to triplet, 2 to triplet.copy(onset = 1.0 / 3)))
+        val separated = contiguous.copy(tok = contiguous.tok + (2 to triplet.copy(onset = 1.0)))
+
+        assertTrue("<tuplet type=\"start\"" in MusicXmlWriter.write(contiguous))
+        val music = MusicXmlWriter.write(separated)
+        assertEquals(2, Regex("<time-modification>").findAll(music).count())
+        assertFalse("<tuplet type=" in music)
+    }
+
     private fun reading(symbols: List<Sym>, tokens: Map<Int, TokenReading>): Reading {
         val measure = symbol(0, "measure", 50.0, 65.0, width = 100.0)
         val staff = Staff(listOf(0), 10.0, 45.0, 85.0, 0.0, 100.0, 0, 0, null)

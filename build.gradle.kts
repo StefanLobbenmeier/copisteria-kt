@@ -38,6 +38,9 @@ application {
 
 tasks.test {
     inputs.property("copistaModels", providers.environmentVariable("COPISTERIA_MODELS").orElse(""))
+    providers.environmentVariable("COPISTERIA_WRITER_PARITY").orNull?.let {
+        inputs.dir(it).withPathSensitivity(PathSensitivity.RELATIVE)
+    }
 }
 
 tasks.jar {

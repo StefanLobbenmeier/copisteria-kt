@@ -18,7 +18,7 @@ internal object MusicXmlWriter {
     fun write(
         reading: Reading, partLayout: ScorePartLayout = partLayout(reading),
         octaveClefs: OctaveClefCorrection? = null, recovery: NotationRecovery? = null,
-        texts: List<TextBox> = emptyList(), noteId: ((Sym) -> String)? = null,
+        texts: List<TextBox> = emptyList(), legacyTies: Boolean = recovery != null, noteId: ((Sym) -> String)? = null,
     ): String {
         val layout = reading.layout
         val (template, plans, placement) = partLayout
@@ -27,7 +27,7 @@ internal object MusicXmlWriter {
             plans.map { buildPart(reading, it, placement, opening, fit, octaveClefs) }
         val opening = pageMeter(reading) { meter -> mutableListOf<Double>().also { build(meter, it) } }
         val built = build(opening, null)
-        attachTies(built, reading, legacy = recovery != null)
+        attachTies(built, reading, legacy = legacyTies)
         attachNotation(built, reading, plans, placement, recovery)
         val lengths = columnLengths(built)
         val initialDivisions = divisions(built, lengths)
@@ -204,14 +204,15 @@ internal object MusicXmlWriter {
                 }
                 listOf(root) + chord
             }
-            markTuplets(ordered)
+            markTuplets(ordered, meter)
             expanded
         }
 
-    private fun markTuplets(events: List<ScoreEvents.Event>) {
+    private fun markTuplets(events: List<ScoreEvents.Event>, meter: Long) {
         val run = mutableListOf<ScoreEvents.Event>()
         var nominal = 0L
         var target = 0L
+        var cursor = 0L
         fun close() {
             if (run.size > 1) run.last().tupletMark = "stop" else run.firstOrNull()?.tupletMark = null
             run.clear()
@@ -219,6 +220,9 @@ internal object MusicXmlWriter {
         }
         for (event in events) {
             if (event.grace != "none") continue
+            // Python inserts a gap event when onset decoding moves the cursor.
+            if (event.start != cursor) close()
+            cursor = event.start + if (event.kind == "mRest") meter else event.duration
             val actual = event.tuplet.substringBefore('/').toIntOrNull()
             if (actual == null) {
                 close()
