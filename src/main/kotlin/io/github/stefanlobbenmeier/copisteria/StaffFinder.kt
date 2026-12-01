@@ -30,21 +30,17 @@ internal object StaffFinder {
                 continue
             }
             val start = row
-            var weight = 0.0
-            var weightedY = 0.0
             var left = Double.POSITIVE_INFINITY
             var right = Double.NEGATIVE_INFINITY
             var score = 0.0
             while (row < height && coverage[row] >= minimum) {
                 val value = coverage[row]
-                weight += value
-                weightedY += row * value
                 left = minOf(left, profile[height + row])
                 right = maxOf(right, profile[2 * height + row])
                 score = maxOf(score, value)
                 row++
             }
-            lines += Line(weightedY / weight, left, right, row - start, score)
+            lines += Line(lineCenter(coverage, start, row), left, right, row - start, score)
         }
         if (lines.size < 5) return emptyList()
         val splitThreshold = 0.3 * typicalGap(lines)
@@ -88,6 +84,34 @@ internal object StaffFinder {
                 members.minOf { joined[it].left }, members.maxOf { joined[it].right }, -1, -1, null)
         }
         return staves.sortedBy(Staff::y0)
+    }
+
+    fun lineCenter(coverage: DoubleArray, start: Int, end: Int): Double =
+        pairwiseSum(start, end) { row -> row * coverage[row] } / pairwiseSum(start, end) { coverage[it] }
+
+    // Keep NumPy's grouping of additions so the resulting staff coordinates match the Python worker.
+    // Adapted from loops_utils.h.src. See LICENSE-NUMPY.
+    private fun pairwiseSum(start: Int, end: Int, value: (Int) -> Double): Double {
+        val length = end - start
+        if (length < 8) {
+            var sum = -0.0
+            for (i in start until end) sum += value(i)
+            return sum
+        }
+        if (length > 128) {
+            val middle = start + length / 16 * 8
+            return pairwiseSum(start, middle, value) + pairwiseSum(middle, end, value)
+        }
+        val lanes = DoubleArray(8) { value(start + it) }
+        val tail = end - length % lanes.size
+        for (block in start + lanes.size until tail step lanes.size) {
+            for (lane in lanes.indices) lanes[lane] += value(block + lane)
+        }
+        val firstHalf = (lanes[0] + lanes[1]) + (lanes[2] + lanes[3])
+        val secondHalf = (lanes[4] + lanes[5]) + (lanes[6] + lanes[7])
+        var sum = firstHalf + secondHalf
+        for (i in tail until end) sum += value(i)
+        return sum
     }
 
     private fun typicalGap(lines: List<Line>): Double {

@@ -45,7 +45,7 @@ tasks.test {
 
 tasks.jar {
     into("META-INF") {
-        from("LICENSE", "NOTICE", "LICENSE-SCIPY")
+        from("LICENSE", "NOTICE", "LICENSE-SCIPY", "LICENSE-NUMPY")
     }
 }
 

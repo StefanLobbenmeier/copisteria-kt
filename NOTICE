@@ -16,3 +16,6 @@ under Apache-2.0. See the headers for original Copisteria attribution.
 
 The rectangular part-label assignment uses a Kotlin adaptation of SciPy's
 shortest augmenting path implementation by PM Larsen. See LICENSE-SCIPY.
+
+The staff-line centroid uses the floating-point summation order implemented
+by NumPy. See LICENSE-NUMPY.
