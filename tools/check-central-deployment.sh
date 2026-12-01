@@ -9,6 +9,7 @@ central() {
         curl --fail --silent --show-error --max-time 20 --config - "$@"
 }
 
+publish_requested=false
 for attempt in {1..15}; do
     deployments=$(central 'https://central.sonatype.com/api/v1/publisher/deployments')
     id=$(jq -r --arg name "$name" '
@@ -18,7 +19,18 @@ for attempt in {1..15}; do
         deployment=$(central --request POST "https://central.sonatype.com/api/v1/publisher/status?id=$id")
         state=$(jq -r '.deploymentState' <<< "$deployment")
         case "$state" in
-            VALIDATED|PUBLISHING|PUBLISHED)
+            VALIDATED)
+                if [[ "${PUBLISH_STAGED:-false}" == true ]]; then
+                    if [[ "$publish_requested" == false ]]; then
+                        central --request POST "https://central.sonatype.com/api/v1/publisher/deployment/$id"
+                        publish_requested=true
+                    fi
+                else
+                    printf '%s %s (%s)\n' "$name" "$state" "$id"
+                    exit 0
+                fi
+                ;;
+            PUBLISHING|PUBLISHED)
                 printf '%s %s (%s)\n' "$name" "$state" "$id"
                 exit 0 ;;
             FAILED)

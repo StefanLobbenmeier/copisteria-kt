@@ -11,7 +11,7 @@ repositories {
 }
 
 group = "io.github.stefanlobbenmeier"
-version = providers.gradleProperty("releaseVersion").getOrElse("0.2.0-alpha.2")
+version = providers.gradleProperty("releaseVersion").getOrElse("0.3.0")
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17
