@@ -1,6 +1,8 @@
 package io.github.stefanlobbenmeier.copisteria
 
 import java.nio.file.Path
+import javax.imageio.ImageIO
+import kotlin.io.path.exists
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.nameWithoutExtension
 import kotlin.io.path.readText
@@ -76,7 +78,10 @@ class WriterParityTest {
             val fixture = Json.decodeFromString<Fixture>(input.readText())
             assertEquals(fixture.placement, MusicXmlWriter.partLayout(fixture.reading, fixture.texts).systems, name)
             val referenceXml = directory.resolve("$name.musicxml").readText()
-            val candidateXml = MusicXmlWriter.write(fixture.reading, texts = fixture.texts, legacyTies = fixture.legacyTies)
+            val raster = directory.resolve("$name.image").takeIf { it.exists() }
+                ?.let { checkNotNull(ImageIO.read(it.toFile())) }
+            val candidateXml = MusicXmlWriter.write(fixture.reading, texts = fixture.texts,
+                legacyTies = fixture.legacyTies, image = raster)
             if (referenceXml == candidateXml) return@mapNotNull null
             val expected = referenceXml.split('\n')
             val actual = candidateXml.split('\n')

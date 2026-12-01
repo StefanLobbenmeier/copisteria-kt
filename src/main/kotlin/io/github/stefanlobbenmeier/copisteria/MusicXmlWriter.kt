@@ -1,5 +1,6 @@
 package io.github.stefanlobbenmeier.copisteria
 
+import java.awt.image.BufferedImage
 import kotlin.math.abs
 import kotlin.math.ln
 import kotlin.math.round
@@ -19,7 +20,7 @@ internal object MusicXmlWriter {
         reading: Reading, partLayout: ScorePartLayout? = null,
         octaveClefs: OctaveClefCorrection? = null, recovery: NotationRecovery? = null,
         texts: List<TextBox> = emptyList(), legacyTies: Boolean = recovery != null,
-        partNames: List<String?>? = null, noteId: ((Sym) -> String)? = null,
+        partNames: List<String?>? = null, image: BufferedImage? = null, noteId: ((Sym) -> String)? = null,
     ): String {
         val layout = reading.layout
         val (template, plans, placement) = partLayout ?: partLayout(reading, texts)
@@ -30,7 +31,7 @@ internal object MusicXmlWriter {
         val opening = pageMeter(reading) { meter -> mutableListOf<Double>().also { build(meter, it) } }
         val built = build(opening, null)
         attachTies(built, reading, legacy = legacyTies)
-        attachNotation(built, reading, plans, placement, recovery)
+        attachNotation(built, reading, plans, placement, recovery, texts, image)
         val lengths = columnLengths(built)
         val initialDivisions = divisions(built, lengths)
         val parts = built.map { part -> part.mapIndexed { i, measure ->
@@ -319,7 +320,7 @@ internal object MusicXmlWriter {
 
     private fun attachNotation(
         parts: List<List<Measure>>, reading: Reading, plans: List<List<Int>>, placement: List<Map<Int, Int>>,
-        recovery: NotationRecovery?,
+        recovery: NotationRecovery?, texts: List<TextBox>, image: BufferedImage?,
     ) {
         val layout = reading.layout
         val byStaff = parts.flatten().flatMap { it.staves.filterNotNull() }.flatMap { it.events }
@@ -423,6 +424,7 @@ internal object MusicXmlWriter {
                 }
             }
         }
+        ExpressionDirections.attach(layout, notes, texts, image)
     }
 
     private fun columnLengths(parts: List<List<Measure>>): List<Long?> {
@@ -773,6 +775,12 @@ internal object MusicXmlWriter {
             "octave" -> types.sub("octave-shift", null, "type" to mark.value, "size" to mark.size)
             "pedal" -> types.sub("pedal", null, "type" to mark.value, "line" to "yes")
             "segno", "coda" -> types.sub(mark.kind)
+            "words" -> types.sub("words", mark.value)
+            "words_dashes" -> {
+                types.sub("words", mark.value)
+                direction.sub("direction-type").sub("dashes", null, "type" to "start", "number" to 1)
+            }
+            "dashes_stop" -> types.sub("dashes", null, "type" to "stop", "number" to 1)
         }
         staff?.let { direction.sub("staff", it) }
     }

@@ -1,5 +1,7 @@
 package io.github.stefanlobbenmeier.copisteria
 
+import java.awt.Color
+import java.awt.image.BufferedImage
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
@@ -83,6 +85,34 @@ class NotationRecoveryTest {
         val music = MusicXmlWriter.write(separated)
         assertEquals(2, Regex("<time-modification>").findAll(music).count())
         assertFalse("<tuplet type=" in music)
+    }
+
+    @Test
+    fun writesExpressionWordsAndEndsDashesAtTheLastReachedNote() {
+        val notes = listOf(25.0, 73.0, 92.0).mapIndexed { index, x -> symbol(index + 1, "note_quarter", x, 65.0) }
+        val source = reading(notes, notes.associate { it.i to token("note_quarter") })
+        val word = TextBox("cresc.", listOf(25.0, 25.0, 44.0, 35.0), "expression")
+        val number = word.copy(text = "14")
+        val raster = BufferedImage(100, 120, BufferedImage.TYPE_BYTE_GRAY)
+        val graphics = raster.createGraphics()
+        try {
+            graphics.color = Color.WHITE
+            graphics.fillRect(0, 0, raster.width, raster.height)
+            graphics.color = Color.BLACK
+            graphics.drawLine(50, 30, 55, 30)
+            graphics.drawLine(62, 24, 62, 36)
+            graphics.drawLine(70, 30, 76, 30)
+        } finally {
+            graphics.dispose()
+        }
+
+        val plain = MusicXmlWriter.write(source, texts = listOf(word, number))
+        assertTrue("<words>cresc.</words>" in plain)
+        assertFalse("<words>14</words>" in plain)
+        assertFalse("<dashes" in plain)
+        val dashed = MusicXmlWriter.write(source, texts = listOf(word), image = raster) { "n${it.i}" }
+        assertTrue(dashed.indexOf("type=\"start\"") in 0 until dashed.indexOf("<note id=\"n1\">"))
+        assertTrue(dashed.indexOf("type=\"stop\"") in dashed.indexOf("<note id=\"n2\">") until dashed.indexOf("<note id=\"n3\">"))
     }
 
     private fun reading(symbols: List<Sym>, tokens: Map<Int, TokenReading>): Reading {

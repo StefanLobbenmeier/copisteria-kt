@@ -33,8 +33,8 @@ class Copisteria(
 
     @Synchronized
     fun transcribe(path: Path, pageNo: Int? = null, texts: List<TextBox>? = null): String {
-        require(texts.isNullOrEmpty()) { "The ONNX reader does not support OCR text boxes" }
-        return MusicXmlWriter.write(recognize(page(path, pageNo).path))
+        val image = loadImage(page(path, pageNo).path)
+        return MusicXmlWriter.write(engine.value.run(image).reading, texts = texts.orEmpty(), image = image)
     }
 
     /** Reads symbol evidence. The exported graphs do not include attention maps. */
@@ -92,7 +92,7 @@ class Copisteria(
         val notation = if (recoverNotation) NotationRecovery(pitchReading) else null
         val partNames = ScoreLabels(reading.layout, texts).partNames(partLayout.parts, partLayout.systems)
         val musicXml = MusicXmlWriter.write(notation?.reading ?: pitchReading, partLayout, octaveClefs, notation, texts,
-            partNames = partNames) { symbol ->
+            partNames = partNames, image = image) { symbol ->
             "p${pageIndex}-n${sources.size}".also { sources[it] = symbol }
         }
         return PageTranscription(musicXml, reading, sources.toMap(), partLayout, octaveClefs?.decisions.orEmpty(),

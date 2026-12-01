@@ -36,7 +36,7 @@ Copisteria(Path.of("models"), Detector.Copista28m).use { reader ->
 }
 ```
 
-Pass an image path and omit `pageNo` for image input. A session reuses the loaded inference graphs and cleans up PDF rasters on close. The models expose symbol evidence but omit attention maps, so `Reading.attn` is empty. OCR annotations are not supported yet. The `texts` argument therefore accepts an empty list or null.
+Pass an image path and omit `pageNo` for image input. A session reuses the loaded inference graphs and cleans up PDF rasters on close. The models expose symbol evidence but omit attention maps, so `Reading.attn` is empty. Supply positioned text with `texts` as a list of `TextBox` values in page pixels.
 
 ## CLI
 

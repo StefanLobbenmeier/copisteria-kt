@@ -9,15 +9,18 @@ import argparse
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 from tempfile import TemporaryDirectory
+
+from PIL import Image
 
 from copisteria.front import Layout, Staff, Sym, System
 from copisteria.read import Reading
 from copisteria.write import _align_systems, _plan_parts, write
 
 
-def prepare(snapshot, destination, legacy_ties, texts):
+def prepare(snapshot, destination, legacy_ties, texts, image):
     reading = json.loads(snapshot.read_text())["reading"]
     layout = reading["layout"]
     source_layout = Layout(
@@ -33,7 +36,12 @@ def prepare(snapshot, destination, legacy_ties, texts):
     )
     tokens = {int(index): token for index, token in reading["tok"].items()}
     decoded = Reading(source_layout, tokens)
-    reference = write(decoded, texts=texts)
+    if image is None:
+        reference = write(decoded, texts=texts)
+    else:
+        with Image.open(image) as raster:
+            reference = write(decoded, texts=texts, image=raster)
+        shutil.copyfile(image, destination.with_suffix(".image"))
     placement = _align_systems(decoded, _plan_parts(decoded), texts)
     for symbol in layout["syms"]:
         symbol["attrP"] = symbol.pop("attr_p")
@@ -53,6 +61,7 @@ def main():
     parser.add_argument("input", type=Path, nargs="+")
     parser.add_argument("--legacy-ties", action="store_true", help="use the tie rule from the pinned Rechoir worker")
     parser.add_argument("--texts", "--alignment-text", type=Path, help="JSON text boxes to apply to one snapshot")
+    parser.add_argument("--image", type=Path, help="raster to apply to one snapshot")
     args = parser.parse_args()
     snapshots = sorted({
         snapshot.resolve()
@@ -61,14 +70,14 @@ def main():
     })
     if not snapshots:
         parser.error("No recognition snapshots found")
-    if args.texts and len(snapshots) != 1:
-        parser.error("--texts requires a single recognition snapshot")
+    if (args.texts or args.image) and len(snapshots) != 1:
+        parser.error("--texts and --image require a single recognition snapshot")
     texts = json.loads(args.texts.read_text()) if args.texts else []
     with TemporaryDirectory(prefix="copisteria-writer-parity-") as directory:
         for index, snapshot in enumerate(snapshots, 1):
             name = f"{index}-{snapshot.stem}"
             print(f"{name} = {snapshot}", flush=True)
-            prepare(snapshot, Path(directory) / name, args.legacy_ties, texts)
+            prepare(snapshot, Path(directory) / name, args.legacy_ties, texts, args.image)
         root = Path(__file__).resolve().parents[1]
         result = subprocess.run(
             ["./gradlew", "test", "--tests", "*WriterParityTest"],
