@@ -18,10 +18,12 @@ internal object MusicXmlWriter {
     fun write(
         reading: Reading, partLayout: ScorePartLayout? = null,
         octaveClefs: OctaveClefCorrection? = null, recovery: NotationRecovery? = null,
-        texts: List<TextBox> = emptyList(), legacyTies: Boolean = recovery != null, noteId: ((Sym) -> String)? = null,
+        texts: List<TextBox> = emptyList(), legacyTies: Boolean = recovery != null,
+        partNames: List<String?>? = null, noteId: ((Sym) -> String)? = null,
     ): String {
         val layout = reading.layout
         val (template, plans, placement) = partLayout ?: partLayout(reading, texts)
+        val names = partNames ?: ScoreLabels(layout, texts).partNames(plans, placement)
         val groups = groups(reading, template, plans)
         fun build(opening: String?, fit: MutableList<Double>?) =
             plans.map { buildPart(reading, it, placement, opening, fit, octaveClefs) }
@@ -38,14 +40,19 @@ internal object MusicXmlWriter {
         } }
         val div = divisions(parts, lengths, initialDivisions).coerceAtMost(10080)
         val score = MusicXmlElement("score-partwise", attributes = mapOf("version" to "4.0"))
-        score.sub("identification").sub("encoding").sub("software", "copisteria")
+        val title = texts.firstOrNull { it.role == "pgHead_title" }?.text
+        if (!title.isNullOrEmpty()) score.sub("work").sub("work-title", title)
+        val identification = score.sub("identification")
+        val composer = texts.firstOrNull { it.role == "pgHead_composer" }?.text
+        if (!composer.isNullOrEmpty()) identification.sub("creator", composer, "type" to "composer")
+        identification.sub("encoding").sub("software", "copisteria")
         val list = score.sub("part-list")
         plans.forEachIndexed { index, _ ->
             groups.forEachIndexed { i, group ->
                 if (group.first == index) list.sub("part-group", null, "type" to "start", "number" to i + 1)
                     .sub("group-symbol", group.symbol)
             }
-            list.sub("score-part", null, "id" to "P${index + 1}").sub("part-name", "Part ${index + 1}")
+            list.sub("score-part", null, "id" to "P${index + 1}").sub("part-name", names[index] ?: "Part ${index + 1}")
             groups.forEachIndexed { i, group ->
                 if (group.last == index) list.sub("part-group", null, "type" to "stop", "number" to i + 1)
             }

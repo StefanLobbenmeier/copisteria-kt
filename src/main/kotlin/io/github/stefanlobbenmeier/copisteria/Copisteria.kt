@@ -90,12 +90,14 @@ class Copisteria(
         val sources = linkedMapOf<String, Sym>()
         val pitchReading = octaveClefs?.reading ?: reading
         val notation = if (recoverNotation) NotationRecovery(pitchReading) else null
-        val musicXml = MusicXmlWriter.write(notation?.reading ?: pitchReading, partLayout, octaveClefs, notation, texts) { symbol ->
+        val partNames = ScoreLabels(reading.layout, texts).partNames(partLayout.parts, partLayout.systems)
+        val musicXml = MusicXmlWriter.write(notation?.reading ?: pitchReading, partLayout, octaveClefs, notation, texts,
+            partNames = partNames) { symbol ->
             "p${pageIndex}-n${sources.size}".also { sources[it] = symbol }
         }
         return PageTranscription(musicXml, reading, sources.toMap(), partLayout, octaveClefs?.decisions.orEmpty(),
             recognized.detections, recognized.detectorImageSize, notation?.parallel.orEmpty(), notation?.slurs.orEmpty(),
-            recognized.staffLayoutDecisions)
+            recognized.staffLayoutDecisions, partNames)
     }
 
     @Synchronized

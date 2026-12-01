@@ -76,10 +76,8 @@ internal object ScoreAlignment {
     }
 
     private fun staffLabels(layout: Layout, systemBraces: List<Set<Int>>, texts: List<TextBox>): Map<Int, String> {
-        val candidates = texts.filter { it.text.isNotBlank() && it.role !in excludedRoles && it.xyxy.size == 4 }
-        if (candidates.isEmpty()) return emptyMap()
-        val firstSymbols = layout.syms.filter { it.staff >= 0 && it.fam in openingSymbols && it.p >= 0.5 }
-            .groupBy { it.staff }.mapValues { (_, symbols) -> symbols.minOf { it.box[0] } }
+        val labels = ScoreLabels(layout, texts)
+        if (labels.candidates.isEmpty()) return emptyMap()
         val units = buildList {
             for ((system, braces) in layout.systems.zip(systemBraces)) {
                 var i = 0
@@ -91,40 +89,15 @@ internal object ScoreAlignment {
             }
         }
         if (units.isEmpty()) return emptyMap()
-        val matcher = InstrumentLabels(texts.filter { it.role in labelRoles }.map { it.text })
-        val geometries = units.map { ids ->
-            val staves = ids.map(layout.staves::get)
-            val left = ids.minOf { firstSymbols[it] ?: layout.staves[it].x0 }
-            val top = staves.minOf { it.y0 }
-            val bottom = staves.maxOf { it.y1 }
-            val space = maxOf(1.0, staves.map { it.sp }.sorted()[staves.size / 2])
-            LabelGeometry(ids, left, top, maxOf(1.0, bottom - top), space)
-        }
+        val geometries = units.map(labels::geometry)
         return buildMap {
-            for (text in candidates) {
-                val id = matcher.match(text.text) ?: continue
-                val best = geometries.maxBy { it.score(text) }
-                if (best.score(text) >= -2.0) {
-                    for (staff in best.staves) put(staff, id)
+            for (text in labels.candidates) {
+                val id = labels.matcher.match(text.text)?.id ?: continue
+                val best = geometries.indices.maxBy { geometries[it].score(text) }
+                if (geometries[best].score(text) >= -2.0) {
+                    for (staff in units[best]) put(staff, id)
                 }
             }
         }
     }
-
-    private data class LabelGeometry(
-        val staves: List<Int>, val left: Double, val top: Double, val height: Double, val space: Double,
-    ) {
-        fun score(text: TextBox): Double {
-            val (_, y0, x1, y1) = text.xyxy
-            val gap = (left - x1) / space
-            val center = ((y0 + y1) / 2 - top) / height
-            val horizontal = (gap - 3.5) / if (gap >= 0) 2.5 else 0.5
-            val vertical = (center - 0.5) / 0.3
-            return -0.5 * (horizontal * horizontal) - 0.5 * (vertical * vertical)
-        }
-    }
-
-    private val labelRoles = setOf("label", "labelAbbr")
-    private val excludedRoles = setOf("pgHead_title", "pgHead_composer", "pgHead_subtitle", "pgFoot")
-    private val openingSymbols = setOf("clef", "keySig", "meterSig", "note", "rest")
 }

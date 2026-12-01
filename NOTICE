@@ -13,3 +13,6 @@ MusicOCR, copyright 2026 the MusicOCR authors,
 https://github.com/pauldubois98/OpticalMusicRecognition, revision
 75d48c9e6c3e5be8014cb8bdd991581eec5820b1. Its Copisteria port is licensed
 under Apache-2.0. See the headers for original Copisteria attribution.
+
+The rectangular part-label assignment uses a Kotlin adaptation of SciPy's
+shortest augmenting path implementation by PM Larsen. See LICENSE-SCIPY.

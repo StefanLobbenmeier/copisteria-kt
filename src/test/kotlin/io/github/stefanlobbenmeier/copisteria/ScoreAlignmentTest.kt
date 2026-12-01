@@ -1,6 +1,7 @@
 package io.github.stefanlobbenmeier.copisteria
 
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlinx.serialization.json.JsonObject
@@ -35,13 +36,23 @@ class ScoreAlignmentTest {
     @Test
     fun resolvesAliasesKeysAndContextUsingThePinnedInstrumentIndex() {
         val matcher = InstrumentLabels(emptyList())
-        assertEquals("a-clarinet", matcher.match("2nd Clarinet in A"))
-        assertEquals("flute", matcher.match("Flöte"))
-        assertEquals("trumpet", matcher.match("Trumpe1"))
-        assertEquals("baritone-horn", matcher.match("Baritone"))
-        assertEquals("alto-saxophone", matcher.match("1st Alto"))
-        assertEquals("alto", InstrumentLabels(listOf("Choir")).match("Alto"))
-        assertEquals("eb-alto-horn", InstrumentLabels(listOf("Cornet", "Repiano")).match("Horn"))
+        assertEquals("a-clarinet", matcher.match("2nd Clarinet in A")?.id)
+        assertEquals("flute", matcher.match("Flöte")?.id)
+        assertEquals(InstrumentLabels.Match("trumpet", InstrumentLabels.MatchKind.FUZZY), matcher.match("Trumpe1"))
+        assertEquals("baritone-horn", matcher.match("Baritone")?.id)
+        assertEquals("alto-saxophone", matcher.match("1st Alto")?.id)
+        assertEquals("alto", InstrumentLabels(listOf("Choir")).match("Alto")?.id)
+        assertEquals("eb-alto-horn", InstrumentLabels(listOf("Cornet", "Repiano")).match("Horn")?.id)
         assertNull(matcher.match("A page title with no instrument name"))
+    }
+
+    @Test
+    fun labelsAreAssignedJointlyWithTheSameTieBreakAsPython() {
+        assertContentEquals(intArrayOf(1, 0), minimumCostColumns(arrayOf(
+            doubleArrayOf(0.0, 1.0, 3.0, 1e9), doubleArrayOf(0.2, 9.0, 1e9, 3.0),
+        )))
+        assertContentEquals(intArrayOf(0, 1, 2), minimumCostColumns(arrayOf(
+            doubleArrayOf(0.0, 1.0, 1.0), doubleArrayOf(0.0, 1.0, 1.0), doubleArrayOf(0.0, 0.0, 0.0),
+        )))
     }
 }

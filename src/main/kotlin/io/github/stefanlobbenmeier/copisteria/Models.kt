@@ -16,7 +16,10 @@ data class Page(
     val height: Int,
 )
 
-/** A page score and its emitted note IDs linked to source symbols in raster pixels. */
+/**
+ * A page score and its emitted note IDs linked to source symbols in raster pixels.
+ * [partNames] contains inferred names in part order, with null for each unnamed part.
+ */
 data class PageTranscription(
     val musicXml: String,
     val reading: Reading,
@@ -28,6 +31,7 @@ data class PageTranscription(
     val parallelVoiceCorrections: List<ParallelVoiceCorrection> = emptyList(),
     val slurRecoveries: List<SlurRecovery> = emptyList(),
     val staffLayoutDecisions: List<StaffLayoutDecision> = emptyList(),
+    val partNames: List<String?> = emptyList(),
 )
 
 /** Post-suppression detector output in raster coordinates, before layout merging. */

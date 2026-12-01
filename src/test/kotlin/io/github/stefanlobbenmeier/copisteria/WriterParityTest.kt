@@ -15,7 +15,7 @@ import kotlinx.serialization.json.JsonObject
 class WriterParityTest {
     @Serializable
     private data class Fixture(
-        val reading: Reading, val legacyTies: Boolean, val alignmentTexts: List<TextBox>, val placement: List<Map<Int, Int>>,
+        val reading: Reading, val legacyTies: Boolean, val texts: List<TextBox>, val placement: List<Map<Int, Int>>,
     )
 
     @Test
@@ -74,9 +74,9 @@ class WriterParityTest {
         val failures = inputs.mapNotNull { input ->
             val name = input.nameWithoutExtension
             val fixture = Json.decodeFromString<Fixture>(input.readText())
-            assertEquals(fixture.placement, MusicXmlWriter.partLayout(fixture.reading, fixture.alignmentTexts).systems, name)
+            assertEquals(fixture.placement, MusicXmlWriter.partLayout(fixture.reading, fixture.texts).systems, name)
             val referenceXml = directory.resolve("$name.musicxml").readText()
-            val candidateXml = MusicXmlWriter.write(fixture.reading, legacyTies = fixture.legacyTies)
+            val candidateXml = MusicXmlWriter.write(fixture.reading, texts = fixture.texts, legacyTies = fixture.legacyTies)
             if (referenceXml == candidateXml) return@mapNotNull null
             val expected = referenceXml.split('\n')
             val actual = candidateXml.split('\n')

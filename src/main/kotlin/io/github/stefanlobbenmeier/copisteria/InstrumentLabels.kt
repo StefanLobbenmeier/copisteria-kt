@@ -2,6 +2,9 @@ package io.github.stefanlobbenmeier.copisteria
 
 // Instrument label matching ported from KobiMusic Copisteria, instruments.py. See NOTICE.
 internal class InstrumentLabels(context: List<String>) {
+    data class Match(val id: String, val kind: MatchKind)
+    enum class MatchKind { EXACT, SUBSET, FUZZY }
+
     private val normalizedContext = context.filter { it.isNotEmpty() }.map(::normalize)
     private val words = normalizedContext.joinToString(" ").split(' ').toSet()
     private val hasSaxes = words.any { it in saxContext }
@@ -9,7 +12,7 @@ internal class InstrumentLabels(context: List<String>) {
     private val isBrassBand = woodwindSigns.none { word -> normalizedContext.any { word in it } } &&
         brassBandSigns.count { sign -> normalizedContext.any { sign in it } } >= 2
 
-    fun match(label: String): String? {
+    fun match(label: String): Match? {
         val original = normalize(label).split(' ')
             .filterNot { ordinal.matches(it) || it in roleWords }.joinToString(" ")
         if (original.isEmpty()) return null
@@ -21,7 +24,7 @@ internal class InstrumentLabels(context: List<String>) {
         val subset = index.keys.asSequence().filter { candidate ->
             candidate.length > 2 && candidate.split(' ').all { it in tokens }
         }.maxByOrNull { it.length }
-        if (subset != null) return finish(index.getValue(subset), key)
+        if (subset != null) return Match(finish(index.getValue(subset), key), MatchKind.SUBSET)
         val close = (index.keys.asSequence() + voiceWords.keys.asSequence()).mapNotNull { candidate ->
             val maximumRatio = 2.0 * minOf(candidate.length, base.length) / (candidate.length + base.length)
             if (maximumRatio < 0.85) return@mapNotNull null
@@ -29,10 +32,10 @@ internal class InstrumentLabels(context: List<String>) {
             if (ratio >= 0.85) candidate to ratio else null
         }.sortedWith(compareByDescending<Pair<String, Double>> { it.second }.thenByDescending { it.first })
             .take(3).firstOrNull { it.first.first() == base.first() }
-        return close?.let { (candidate, _) -> find(candidate, key) }
+        return close?.let { (candidate, _) -> find(candidate, key, MatchKind.FUZZY) }
     }
 
-    private fun find(label: String, key: String?): String? {
+    private fun find(label: String, key: String?, kind: MatchKind = MatchKind.EXACT): Match? {
         val voice = voiceWords[label]
         val instrument = if (voice == null) index[label] else {
             val (sax, choir, default) = voice
@@ -42,7 +45,7 @@ internal class InstrumentLabels(context: List<String>) {
                 else -> default
             }
         }
-        return instrument?.let { finish(it, key) }
+        return instrument?.let { Match(finish(it, key), if (voice == null) kind else MatchKind.EXACT) }
     }
 
     private fun finish(instrument: String, key: String?): String {
